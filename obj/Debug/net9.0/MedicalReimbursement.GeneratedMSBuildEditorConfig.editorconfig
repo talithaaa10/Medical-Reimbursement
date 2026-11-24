@@ -1,0 +1,256 @@
+is_global = true
+build_property.TargetFramework = net9.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v9.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = MedicalReimbursement
+build_property.RootNamespace = MedicalReimbursement
+build_property.ProjectDir = D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 9.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Access/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjZXNzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Access/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjZXNzXExvZ2luLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Access/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjZXNzXFByaXZhY3kuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/CostCode/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29zdENvZGVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/CostCode/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29zdENvZGVcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/CoverageConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ292ZXJhZ2VDb25maWdcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/CoverageConfig/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ292ZXJhZ2VDb25maWdcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/DataRole/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGF0YVJvbGVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/DiagnoseRequest/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGlhZ25vc2VSZXF1ZXN0XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Diagnose/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGlhZ25vc2VcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Diagnose/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGlhZ25vc2VcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/DiseaseCategory/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGlzZWFzZUNhdGVnb3J5XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/DiseaseCategory/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGlzZWFzZUNhdGVnb3J5XF9FZGl0UGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/EmployeeFamily/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVGYW1pbHlcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Employee/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Employee/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Expatriat/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXhwYXRyaWF0XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/FamilyRelation/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFtaWx5UmVsYXRpb25cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/FamilyRelation/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFtaWx5UmVsYXRpb25cX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/GlassesBenefitConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2xhc3Nlc0JlbmVmaXRDb25maWdcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/GlassesBenefitConfig/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2xhc3Nlc0JlbmVmaXRDb25maWdcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Grade/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR3JhZGVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Grade/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR3JhZGVcX0VkaXRQYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/GuaranteeLetter/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR3VhcmFudGVlTGV0dGVyXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/JsonEditor/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSnNvbkVkaXRvclxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/MedicalBudget/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbEJ1ZGdldFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/MedicalBudget/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbEJ1ZGdldFxfRWRpdFBhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/MedicalProvider/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbFByb3ZpZGVyXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/MedicalProvider/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbFByb3ZpZGVyXF9FZGl0UGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Menu/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVudVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/RecapReimbursement/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjYXBSZWltYnVyc2VtZW50XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReceiptFile/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZWlwdEZpbGVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReimbursementLimit/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVpbWJ1cnNlbWVudExpbWl0XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReimbursementLimit/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVpbWJ1cnNlbWVudExpbWl0XF9FZGl0UGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReimbursementRequest/Approval.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVpbWJ1cnNlbWVudFJlcXVlc3RcQXBwcm92YWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReimbursementRequest/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVpbWJ1cnNlbWVudFJlcXVlc3RcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReimbursementRequest/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVpbWJ1cnNlbWVudFJlcXVlc3RcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/ReportReimbursement/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0UmVpbWJ1cnNlbWVudFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Role/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUm9sZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/RoomEntitlementConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUm9vbUVudGl0bGVtZW50Q29uZmlnXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/RoomEntitlementConfig/_EditPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUm9vbUVudGl0bGVtZW50Q29uZmlnXF9FZGl0UGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_Approval.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BcHByb3ZhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_SidebarMenu.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaWRlYmFyTWVudS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/User/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlclxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/User/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlclxQcm9maWxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/User/_Signature.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlclxfU2lnbmF0dXJlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/User/_UserApproval.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlclxfVXNlckFwcHJvdmFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/User/_UserWarehouse.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlclxfVXNlcldhcmVob3VzZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Verify/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVyaWZ5XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-gjb0a8owqn
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_LayoutMenu.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXRNZW51LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = b-6wohc1u13a
+
+[D:/dokumen kuliah/semester7/MedicalReimbursement/MedicalReimbursement/Views/Shared/_LayoutWorkspace.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXRXb3Jrc3BhY2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-k7rj9aofl3

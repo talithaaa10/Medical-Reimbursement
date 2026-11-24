@@ -1,0 +1,442 @@
+﻿@using MedicalReimbursement.Resources
+@inject MedicalReimbursement.Services.RoleService roleService
+@{
+    ViewData["Title"] = "Guarantee Letter Request";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">@ViewData["Title"]</div>
+</div>
+
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="tool-group d-flex flex-wrap align-items-center">
+        <button type="button" class="btn btn-success mx-1" onclick="Add()">
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+        </button>
+        <button type="button" class="btn btn-warning mx-1" onclick="Update()">
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+        </button>
+        <a class="btn btn-danger mx-1" href="javascript:Delete()">
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+        </a>
+        <button type="button" class="btn btn-info text-white mx-1" onclick="PrintGL()">
+            <span class="button-inner"><i class="fa fa-print text-white"></i> Print</span>
+        </button>
+    </div>
+    <div class="action-group d-flex flex-wrap gap-1 align-items-center ml-auto">
+        <button type="button" class="btn btn-info text-white" onclick="Search()">
+            <i class="fa fa-sync-alt"></i> Reload Data
+        </button>
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        @(
+                Html.DevExtreme().DataGrid<GuaranteeLetterListResource>()
+                .ID("gridContainer")
+                .Height("calc(100vh - 280px)")
+                .DataSource(d => d.Mvc()
+                .Controller("GuaranteeLetter")
+                .LoadAction("GetList")
+                .Key("Id")
+                )
+                .HoverStateEnabled(true)
+                .ColumnHidingEnabled(true)
+                .Sorting(s => s.Mode(GridSortingMode.Multiple))
+                .FilterRow(f => f.Visible(true).ApplyFilter(GridApplyFilterMode.Auto))
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(h => h.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager =>
+                {
+                    pager.Visible(true);
+                    pager.DisplayMode(GridPagerDisplayMode.Compact);
+                    pager.ShowPageSizeSelector(true);
+                    pager.AllowedPageSizes(new JS("[20, 50, 100, 'all']"));
+                    pager.ShowInfo(true);
+                    pager.ShowNavigationButtons(true);
+                })
+                .Scrolling(s => s
+                .Mode(GridScrollingMode.Standard)
+                .ShowScrollbar(ShowScrollbarMode.Always)
+                )
+                .RemoteOperations(true)
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(false)
+                .ShowBorders(true)
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.GuaranteeLetterNo)
+                    .Caption("No Guarantee Letter");
+                    columns.AddFor(m => m.DateCreated)
+                    .Caption("Tanggal")
+                    .Format("yyyy-MM-dd");
+                    columns.AddFor(m => m.EmployeeNo).Caption("No Employee");
+                    columns.AddFor(m => m.EmployeeName).Caption("Name");
+                    columns.AddFor(m => m.DepartmentName).Caption("Department");
+                })
+                )
+    </div>
+</div>
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-edit")
+    .Title("Add Guarantee Letter Request")
+    .Width("90%")
+    .MaxWidth(900)
+    .Height("auto")
+    .Visible(false)
+    .ShowCloseButton(true)
+    .ContentTemplate(@<text>
+    <form id="formEdit">
+        <input type="hidden" id="Id" name="Id" />
+
+        <div class="border rounded p-3 mb-4">
+            <div class="form-group row mb-3 align-items-center">
+                <label class="col-12 col-md-2 col-form-label font-weight-bold">Employee</label>
+                <div class="col-12 col-md-10">
+                    @(Html.DevExtreme().DropDownBox()
+                                        .ID("EmployeeId")
+                                        .Name("EmployeeId")
+                                        .DataSource(d => d.Mvc()
+                                        .Controller("GuaranteeLetter")
+                                        .LoadAction("GetEmployees")
+                                        .Key("Id")
+                                        )
+                                        .ValueExpr("Id")
+                                        .DisplayExpr(new JS("gridBox_displayExpr"))
+                                        .DropDownOptions(o => o
+                                        .Width(800)
+                                        .Height(400)
+                                        )
+                                        .ContentTemplate(new TemplateName("GridLookupEmp"))
+                                        .OnValueChanged("onEmployeeChange")
+                                        )
+                </div>
+            </div>
+
+            <div class="form-group row mb-3 align-items-center">
+                <label class="col-12 col-md-2 col-form-label">Name</label>
+                <div class="col-12 col-md-4 mb-2 mb-md-0">
+                    @(Html.DevExtreme().TextBox().ID("EmployeeName").ReadOnly(true))
+                </div>
+            </div>
+
+            <div class="form-group row mb-0 align-items-center">
+                <label class="col-12 col-md-2 col-form-label">Departemen</label>
+                <div class="col-12 col-md-4">
+                    @(Html.DevExtreme().TextBox().ID("Department").Name("Department").ReadOnly(true))
+                </div>
+            </div>
+        </div>
+
+        <div class="border rounded p-3 mb-3">
+            @(Html.DevExtreme().Form()
+                        .ID("formGLFields")
+                        .ColCount(2)
+                        .Items(items =>
+                        {
+                            items.AddSimple()
+                            .DataField("PatientId")
+                            .Label(l => l.Text("Patient"))
+                            .IsRequired(true)
+                            .Editor(e => e.SelectBox()
+                            .ID("sbPatient")
+                            .Name("PatientId")
+                            .DisplayExpr("Name")
+                            .ValueExpr("Id")
+                            .SearchEnabled(true)
+                            .ShowClearButton(true)
+                            .Disabled(true)
+                            );
+
+                            items.AddSimple()
+                            .DataField("MedicalProviderId")
+                            .Label(l => l.Text("Rumah Sakit"))
+                            .IsRequired(true)
+                            .Editor(e => e.SelectBox()
+                            .ID("sbHospital")
+                            .DataSource(d => d.Mvc()
+                            .Controller("GuaranteeLetter")
+                            .LoadAction("GetHospitals")
+                            .Key("Id")
+                            )
+                            .DisplayExpr("Name")
+                            .ValueExpr("Id")
+                            .SearchEnabled(true)
+                            );
+
+                            items.AddSimple()
+                            .DataField("DateHospitalized")
+                            .Label(l => l.Text("Tanggal Masuk RS"))
+                            .IsRequired(true)
+                            .ColSpan(2)
+                            .Editor(e => e.DateBox()
+                            .ID("dbDateHospitalized")
+                            .Type(DateBoxType.Date)
+                            .DisplayFormat("yyyy-MM-dd")
+                            .Value(DateTime.Now)
+                            );
+                        })
+                        )
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 pt-3 border-top">
+            <button type="button" class="btn btn-secondary" onclick="CloseEditDialog()">Batal</button>
+            <button type="button" class="btn btn-success" onclick="SaveData()">Simpan Data</button>
+        </div>
+    </form>
+</text>)
+)
+
+@using (Html.DevExtreme().NamedTemplate("GridLookupEmp"))
+{
+    @(Html.DevExtreme().DataGrid()
+        .ID("embedded-datagrid")
+        .Height(350)
+        .DataSource(new JS("component.getDataSource()"))
+        .KeyExpr("Id")
+        .Columns(columns =>
+        {
+            columns.Add().DataField("EmployeeNo")
+                .Caption("NIK")
+                .Width(120)
+                .SortOrder(SortOrder.Asc);
+
+            columns.Add().DataField("EmployeeName")
+                .Caption("Nama");
+
+            columns.Add().DataField("DepartmentName")
+                .Caption("Departemen");
+        })
+        .HoverStateEnabled(true)
+            .Paging(p => p.Enabled(false))
+        .FilterRow(f => f.Visible(true))
+        .Scrolling(s => s
+            .Mode(GridScrollingMode.Standard)
+            .ShowScrollbar(ShowScrollbarMode.Always)
+        )
+        .Selection(s => s.Mode(SelectionMode.Single))
+        .SelectedRowKeys(new JS("[component.option('value')]"))
+        .OnSelectionChanged(@<text>
+            function(selectedItems) {
+                var keys = selectedItems.selectedRowKeys;
+                var hasSelection = keys.length > 0;
+
+                component.option("value", hasSelection ? keys[0] : null);
+
+                if (hasSelection) {
+                    component.close();
+                }
+            }
+        </text>)
+    )
+}
+@section scripts {
+    <script>
+        var EditMode = "";
+        var colStatus = false;
+
+        function gridBox_displayExpr(item) {
+            if (!item) return "";
+            return item.EmployeeNo + " - " + item.EmployeeName;
+        }
+
+        function Search() {
+            var grid = $("#gridContainer").dxDataGrid("instance");
+            if (grid) {
+                grid.refresh();
+            }
+        }
+
+        function Add() {
+            EditMode = "Create";
+
+            var popup = $("#popup-edit").dxPopup("instance");
+            popup.option("title", "Add Guarantee Letter Request");
+            popup.show();
+
+            $("#Id").val("");
+            $("#EmployeeId").dxDropDownBox("instance").option("value", null);
+            $("#EmployeeName").dxTextBox("instance").option("value", "");
+            $("#Department").dxTextBox("instance").option("value", "");
+
+            var patient = $("#sbPatient").dxSelectBox("instance");
+            patient.option("value", null);
+            patient.option("disabled", true);
+
+            $("#sbHospital").dxSelectBox("instance").option("value", null);
+            $("#dbDateHospitalized").dxDateBox("instance").option("value", new Date());
+        }
+
+        function onEmployeeChange(e) {
+            var employeeId = e.value;
+            var patient = $("#sbPatient").dxSelectBox("instance");
+
+            if (!employeeId) {
+                $("#EmployeeName").dxTextBox("instance").option("value", "");
+                $("#Department").dxTextBox("instance").option("value", "");
+                patient.option("disabled", true);
+                patient.option("value", null);
+                return;
+            }
+
+            patient.option("disabled", false);
+            patient.option("value", null);
+
+            var patientStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/GuaranteeLetter/GetPatientsByEmployee?employeeId=" + employeeId
+            });
+            patient.option("dataSource", patientStore);
+
+            e.component.getDataSource().store().byKey(employeeId).done(function(employee) {
+                if (!employee) return;
+                $("#EmployeeName").dxTextBox("instance").option("value", employee.EmployeeName || "");
+                $("#Department").dxTextBox("instance").option("value", employee.DepartmentName || "");
+            });
+        }
+
+        function SaveData() {
+            var form = $("#formGLFields").dxForm("instance");
+
+            if (!form.validate().isValid) {
+                Message("Please complete all required fields!", "e").show();
+                return;
+            }
+
+            var employeeId = $("#EmployeeId").dxDropDownBox("instance").option("value");
+            var patientId = $("#sbPatient").dxSelectBox("instance").option("value");
+            var hospitalId = $("#sbHospital").dxSelectBox("instance").option("value");
+            var dateVal = $("#dbDateHospitalized").dxDateBox("instance").option("value");
+
+            if (!employeeId || !patientId || !hospitalId || !dateVal) {
+                Message("Please complete all required fields!", "e").show();
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("Id", $("#Id").val());
+            formData.append("EmployeeId", employeeId);
+            formData.append("PatientId", patientId);
+            formData.append("MedicalProviderId", hospitalId);
+            formData.append("DateHospitalized", new Date(dateVal).toISOString());
+
+            getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/GuaranteeLetter/" + EditMode,
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+            .done(function(res) {
+                getLoadPanelInstance().hide();
+
+                if (res.Status === "Success") {
+                    $("#popup-edit").dxPopup("instance").hide();
+                    Search();
+                    Message("Data saved successfully.", "i").show();
+                } else {
+                    Message(res.Message || "Failed to save data.", "e").show();
+                }
+            })
+            .fail(function(xhr, status, error) {
+                getLoadPanelInstance().hide();
+                Message("Failed to save data: " + xhr.responseText, "e").show();
+            });
+        }
+
+        function Update() {
+            var grid = $("#gridContainer").dxDataGrid("instance");
+            var rows = grid.getSelectedRowsData();
+            var data = rows[0];
+
+            if (!data) {
+                Message("Please select a record.", "e").show();
+                return;
+            }
+
+            EditMode = "Update";
+
+            var popup = $("#popup-edit").dxPopup("instance");
+            popup.option("title", "Update Guarantee Letter Request");
+            popup.show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/GuaranteeLetter/Get",
+                type: "GET",
+                data: { Id: data.Id },
+                success: function(res) {
+                    if (!res) return;
+
+                    $("#Id").val(res.Id);
+                    $("#EmployeeId").dxDropDownBox("instance").option("value", res.EmployeeId);
+                    $("#sbHospital").dxSelectBox("instance").option("value", res.MedicalProviderId);
+                    $("#dbDateHospitalized").dxDateBox("instance").option("value", res.DateHospitalized);
+
+                    setTimeout(function() {
+                        $("#sbPatient").dxSelectBox("instance").option("value", res.PatientId);
+                    }, 500);
+                }
+            });
+        }
+
+        function Delete() {
+            var grid = $("#gridContainer").dxDataGrid("instance");
+            var rows = grid.getSelectedRowsData();
+            var data = rows[0];
+
+            if (!data) {
+                Message("Please select data to delete", "e").show();
+                return;
+            }
+
+            var result = ConfirmDelete();
+            result.show().done(function(dialogResult) {
+                if (dialogResult) {
+                    $.post("/MedicalReimbursement/GuaranteeLetter/Delete", { id: data.Id })
+                        .done(function(res) {
+                            if (res.Status === "Success") {
+                                Message("Data deleted with success", "i").show();
+                                Search();
+                            } else {
+                                Message(res.Message, "e").show();
+                            }
+                        });
+                }
+            });
+        }
+
+        function PrintGL() {
+            var grid = $("#gridContainer").dxDataGrid("instance");
+            var rows = grid.getSelectedRowsData();
+            var data = rows[0];
+
+            if (!data) {
+                Message("Please select the data to print", "e").show();
+                return;
+            }
+
+            window.open("/MedicalReimbursement/GuaranteeLetter/PrintGL?id=" + data.Id, "_blank");
+        }
+
+        function CloseEditDialog() {
+            $("#popup-edit").dxPopup("instance").hide();
+        }
+
+        function ShowHide() {
+            colStatus = !colStatus;
+            $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", colStatus);
+        }
+    </script>
+}

@@ -1,0 +1,67 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam participantPadding 15
+
+mainframe **Notifikasi Sistem Medical Reimbursement**
+
+actor "Pengguna\n(Dokter / HRD / Admin)" as User
+boundary "Header Layout &\nDropdown Notifikasi" as NotifUI
+boundary "Halaman Pemrosesan\n(Diagnose / Verify / Update)" as ActionUI
+control "Reimbursement\nController & Service" as Control
+control "Data Role\nService" as RoleControl
+entity "Database" as DB
+
+== 1. Pengecekan & Pengambilan Notifikasi (Otomatis) ==
+NotifUI -> Control : AJAX GET GetUnverifiedList(userId)
+activate NotifUI
+activate Control
+Control -> RoleControl : GetUserDataRole & GetAllowedDepartmentIds(userId)
+activate RoleControl
+RoleControl --> Control : Return konfigurasi hak akses & role pengguna
+deactivate RoleControl
+
+Control -> DB : Query klaim sesuai role (Pending Diagnose / Pending Verify / Rejected)
+activate DB
+DB --> Control : Return data transaksi klaim pending & rejected
+deactivate DB
+
+Control -> Control : Hitung totalCount, diagnoseCount, verifyCount, rejectCount
+Control --> NotifUI : Return JSON data notifikasi & counter badge
+deactivate Control
+
+NotifUI -> NotifUI : Perbarui angka badge lonceng notifikasi (NotifBadge)
+deactivate NotifUI
+
+== 2. Pengguna Membuka & Meninjau Notifikasi ==
+User -> NotifUI : Mengklik ikon Lonceng Notifikasi di Header
+activate User
+activate NotifUI
+NotifUI -> NotifUI : Menampilkan dropdown daftar notifikasi & tab filter (All / Diagnose / Verify / Reject)
+NotifUI -> User : Menyajikan daftar pengajuan klaim yang butuh tindakan
+
+== 3. Navigasi Menuju Tindakan ==
+User -> NotifUI : Mengklik salah satu item notifikasi klaim
+alt Notifikasi Verifikasi Diagnosa (Untuk Dokter)
+    NotifUI -> ActionUI : Redirect ke DiagnoseRequest/Index?barcode={NoReimbursement}
+    activate ActionUI
+    ActionUI -> User : Membuka antarmuka verifikasi diagnosa dokter
+    deactivate ActionUI
+else Notifikasi Verifikasi Klaim (Untuk HRD)
+    NotifUI -> ActionUI : Redirect ke Verify/Index?barcode={NoReimbursement}
+    activate ActionUI
+    ActionUI -> User : Membuka antarmuka verifikasi dan validasi klaim HRD
+    deactivate ActionUI
+else Notifikasi Klaim Ditolak (Untuk Admin / Karyawan)
+    NotifUI -> ActionUI : Redirect ke ReimbursementRequest/Update?id={ReimbursementId}
+    activate ActionUI
+    ActionUI -> User : Membuka detail formulir pengajuan & menampilkan alasan reject
+    deactivate ActionUI
+end
+
+deactivate NotifUI
+deactivate User
+@enduml

@@ -1,0 +1,154 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HES - Smart Assistance</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/logo/logo.png" />
+    <!-- Custom styles-path -->
+    <link rel="stylesheet" href="~/css/Base.css" type="text/css" />
+    <link rel="stylesheet" href="~/login/css/loginStyle.css">
+</head>
+
+<body>
+    <img class="wave" src="~/login/assets/img/wave.svg">
+    <div class="container">
+        <div class="img">
+            <img src="~/login/assets/img/feature.png">
+        </div>
+        <div class="login-container">
+            <form id="loginForm">
+                @Html.AntiForgeryToken()
+                <img src="~/login/assets/img/logo.png" width="200px;" style="margin-top:-75px;">
+                <h3>HMMI Enterprise System</h3>
+                <h2>Smart Assistance</h2>
+                
+                <div class="input-div one">
+                    <div class="i">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h5>Username</h5>
+                        <input class="input" type="text" name="username" id="username">
+                    </div>
+                </div>
+                <div class="input-div two">
+                    <div class="i">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div>
+                        <h5>Password</h5>
+                        <input class="input" type="password" name="password" id="password" onkeydown="password_pressed(event)">
+                    </div>
+                </div>
+                <input type="button" id="bntLogin" name="bntLogin" class="btn" value="Login" onclick="Login()">
+                <div class="account">
+                    <small>Please login using authorized account</small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <link href="~/css/devextreme/dx.softblue.compact.css" rel="stylesheet" />
+    <script src="~/js/devextreme/jquery.js"></script>
+    <script src="~/js/devextreme/dx.all.js"></script>
+    <script type="text/javascript" src="~/login/js/login.js"></script>
+    <script src="~/js/devextreme-license.js"></script>
+    <script type="text/javascript">
+
+        function Login() {
+            if ($("#username").val() == "" || $("#password").val() == "") {
+                DevExpress.ui.notify({
+                    message: 'Username or password cannot be empty',
+                    height: 'auto',
+                    width: 'auto',
+                    minWidth: 150,
+                    type: "error",
+                    displayTime: 3500,
+                    animation: {
+                        show: { type: "fade", duration: 400, from: 0, to: 1 },
+                        hide: { type: "fade", duration: 40, to: 0 }
+                    },
+                },
+                    {
+                        position: "top right",
+                        direction: "down-push"
+                    }
+                );
+                return;
+            } 
+            $("#bntLogin").prop("disabled", true);
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const returnUrl = urlParams.get('ReturnUrl');
+
+            var formData = new FormData();
+            var form = $("#loginForm");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+            formData.append("returnUrl", returnUrl);
+
+            $.ajax({
+                url: "/Access/Login",
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+                .done(function (data) {                   
+                    if (data.status == "success") {
+                        if (data.returnUrl != null && data.returnUrl != 'null' && data.returnUrl != '') {
+                            window.location.href = data.returnUrl;
+                        } else {
+                            window.location.href = "/Access";
+                        }
+                    } else {                        
+                        $("#bntLogin").prop("disabled", false);
+                        DevExpress.ui.notify({
+                            message: data.mesage || data.message || "Login failed",
+                            height: 'auto',
+                            width: 'auto',
+                            minWidth: 150,
+                            type: "error",
+                            displayTime: 3500,
+                            animation: {
+                                show: { type: "fade", duration: 400, from: 0, to: 1 },
+                                hide: { type: "fade", duration: 40, to: 0 }
+                            },
+                        },
+                            {
+                                position: "top right",
+                                direction: "down-push"
+                            }
+                        );
+                    }
+                })
+                .fail(function (xhr, status, error) {
+                    $("#bntLogin").prop("disabled", false);
+                    DevExpress.ui.notify({
+                        message: "Error during login: " + (xhr.responseJSON?.mesage || xhr.statusText || error),
+                        height: 'auto',
+                        width: 'auto',
+                        minWidth: 150,
+                        type: "error",
+                        displayTime: 3500
+                    }, { position: "top right", direction: "down-push" });
+                });
+        }
+        function password_pressed(e){
+            var evt = e || window.event;
+            var keycode = (evt.keyCode ? evt.keyCode : evt.which);
+            if (keycode == 13 || keycode == '13') {
+                Login();
+            }
+        }
+    </script>
+</body>
+
+</html>

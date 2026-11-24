@@ -1,0 +1,717 @@
+@inject MedicalReimbursement.Services.RoleService roles
+@using MedicalReimbursement.Helpers
+@{
+    var userRes = Functions.GetUserResource(User);
+    var UserRole = roles.GetUserRole(User);
+
+
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var currentPath = Context.Request.Path.Value ?? "";
+
+    bool isMedicalArea = currentArea.Equals("MedicalReimbursement", StringComparison.OrdinalIgnoreCase)
+                      || currentArea.Equals("Medical", StringComparison.OrdinalIgnoreCase)
+                      || currentPath.Contains("/MedicalReimbursement", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+<html lang="en-US" class="pro theme-azure-light" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <link rel="icon" type="image/x-icon" href="~/assets/logo/logo.png" />
+
+    <link href="~/css/Base.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/Dashboard.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/extend.css" rel="stylesheet" type="text/css" />
+
+    <script src="~/js/Base.js" type="text/javascript"></script>
+    <script src="~/js/extend.js" type="text/javascript"></script>
+
+    <link href="~/css/devextreme/dx.softblue.compact.css" rel="stylesheet" />
+    <script src="~/js/devextreme/jquery.js"></script>
+    <script src="~/js/devextreme/dx.all.js"></script>
+    <script src="~/js/devextreme/aspnet/dx.aspnet.mvc.js"></script>
+    <script src="~/js/devextreme/aspnet/dx.aspnet.data.js"></script>
+    <script src="~/js/devextreme/exceljs.min.js"></script>
+    <script src="~/js/devextreme/FileSaver.min.js"></script>
+    <script src="~/js/devextreme-license.js"></script>
+
+    <style>
+        #tabpanel-po-wizard .dx-tabs-wrapper {
+            display: none !important;
+        }
+
+        #tabpanel-po-wizard {
+            width: 100%;
+            height: 100%;
+        }
+
+            #tabpanel-po-wizard .dx-multiview-item {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+
+            #tabpanel-po-wizard .dx-item-content {
+                flex: 1;
+                overflow: auto;
+            }
+
+        .s-notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background-color: #dc3545;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            padding: 0 4px;
+            border-radius: 50rem;
+            text-align: center;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
+            display: inline-block;
+            z-index: 10;
+        }
+
+            .notification-badge:empty {
+                display: none !important;
+            }
+
+        .pulse-animation {
+            animation: pulse-badge 2s infinite;
+        }
+
+        @@keyframes pulse-badge {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(220, 53, 69, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+            }
+        }
+
+        .notif-item:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+
+    <title>@ViewData["Title"] - HES</title>
+</head>
+<body id="s-Page" class=" ">
+    <div id="PageBackground" style="display: none"></div>
+
+    <aside class="s-sidebar" id="s-sidebar">
+        <div class="s-sidebar-band">
+            <ul class="s-sidebar-band-actions">
+                <li>
+                    <div class="dropdown dropend">
+                        <a href="javascript:;" class="s-sidebar-band-link s-user-profile-link"
+                           data-bs-toggle="dropdown" title="User Information">
+                            <i class="s-sidebar-band-icon fa fa-user"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-md s-user-profile-menu">
+                            <div class="s-user-card p-1 mb-2 text-center border-bottom">
+                                <h2 class="s-user-avatar fs-1 mb-0">
+                                    <i class="fa fa-user"></i>
+                                </h2>
+                                <p class="s-user-info fs-6 mb-1">
+                                    @userRes.Name
+                                </p>
+                            </div>
+                            <a class="dropdown-item" href="/Access/Logout">
+                                <em class="icon fa fa-sign-out-alt"></em><span> Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+                <div class="dropdown dropend">
+                    <a href="javascript:;" class="s-sidebar-band-link s-notification-link"
+                       data-bs-toggle="dropdown" data-bs-auto-close="outside" title="Notifications">
+                        <i class="s-sidebar-band-icon fa fa-bell"></i>
+                        <span class="notification-badge pulse-animation" id="total-notification-badge"></span>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-lg s-notification-menu" style="width: 360px;">
+                        <div class="s-notification-header p-3 border-bottom bg-light">
+                            <h5 class="mb-0"><i class="fa fa-bell me-2"></i>Notifications</h5>
+                        </div>
+
+                        <div class="s-notification-content p-3" style="max-height: 450px; overflow-y: auto;">
+                            <div class="row g-3">
+                                @if (isMedicalArea)
+                                {
+
+                                    <div class="col-12 dropdown dropend" id="reimbursement-card">
+                                        <a class="notification-card card card-link" href="javascript:;" onclick="toggleReimbursementList()">
+                                            <div class="card-body p-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ms-3 flex-grow-1">
+                                                        <h6 class="mb-1 fw-bold text-dark">Medical Reimbursement</h6>
+                                                        <p class="mb-0 text-muted small">Pending verifications</p>
+                                                    </div>
+                                                    <div class="notification-count bg-danger text-white px-2 py-1" style="font-size: 11px; font-weight: bold;">
+                                                        <span id="NotifBadge">0</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <div class="w-100 p-0 border bg-white mt-1" id="reimbursement-submenu">
+                                            <div class="p-2 border-bottom bg-light">
+                                                <div class="btn-group w-100" role="group">
+                                                    <button type="button" class="btn btn-sm btn-primary active notif-tab-btn" id="notif-tab-all" onclick="filterReimbursementNotif('all', event)">
+                                                        ALL (<span id="notif-count-all">0</span>)
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary notif-tab-btn" id="notif-tab-diagnose" onclick="filterReimbursementNotif('diagnose', event)">
+                                                        Diagnosa (<span id="notif-count-diagnose">0</span>)
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary notif-tab-btn" id="notif-tab-verify" onclick="filterReimbursementNotif('verify', event)">
+                                                        Verify (<span id="notif-count-verify">0</span>)
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger notif-tab-btn" id="notif-tab-reject" onclick="filterReimbursementNotif('reject', event)">
+                                                        Reject (<span id="notif-count-reject">0</span>)
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <ul class="list-unstyled mb-0" id="reimbursement-items-list" style="max-height: 280px; overflow-y: auto;">
+                                            </ul>
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="col-12" id="no-notifications" style="display: @(isMedicalArea ? "none" : "block");">
+                                    <div class="card p-4 text-center border-0 shadow-none">
+                                        <div class="mb-3">
+                                            <i class="fa fa-bell-slash fa-3x text-muted" style="opacity: 0.5;"></i>
+                                        </div>
+                                        <h6 class="text-muted mb-0">No pending tasks found</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <li class="s-sidebar-pane-toggle">
+                    <a href="javascript:;" class="s-sidebar-band-link s-sidebar-pane-toggle-link" title="toggle sidebar">
+                        <i class="s-sidebar-band-icon fa fa-angle-double-left"></i>
+                    </a>
+                </li>
+            </ul>
+            <div class="s-sidebar-band-middle">
+                <div class="s-sidebar-band-branding">
+                    <img class="s-site-logo-img s-sidebar-band-logo" />
+                    <span class="s-sidebar-band-title">HES</span><span class="s-sidebar-band-title2">-Smart Assistance</span>
+                </div>
+            </div>
+        </div>
+        <div class="s-sidebar-pane">
+            <div id="s-sidebar-search" class="s-sidebar-search m-3">
+                <i class="fa fa-search fa-flip-horizontal s-sidebar-search-icon"></i>
+                <input id="s-sidebar-search-input" type="text" class="w-100 s-sidebar-search-input" placeholder="search...">
+            </div>
+
+            <div class="s-sidebar-groups">
+                <div class="s-sidebar-group active" id="s_sidebar_group4">
+                    <h5 class="s-sidebar-group-title">Home</h5>
+                    <ul class="s-sidebar-menu" id="s_sidebar_menu4">
+                        <li class="s-sidebar-item">
+                            <a class="s-sidebar-link" href="/">
+                                <i class="s-sidebar-icon fa fa-tachometer"></i>
+                                <span class="s-sidebar-link-text">Dashboard</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="s-sidebar-menu">
+                        @{
+                            int rootIndex = 0;
+                            @foreach (var rootMenu in UserRole.Where(x => x.ParentId == null && x.Active == true).OrderBy(x => x.MenuSeq))
+                            {
+                                rootIndex++;
+                                @if (rootMenu.MenuAccess == "Authorized" || rootMenu.SuperUser == true)
+                                {
+                                    @if (rootMenu.Type == "Screen")
+                                    {
+                                        <li class="s-sidebar-item">
+                                            @{
+                                                var action = string.IsNullOrWhiteSpace(rootMenu.MenuAction) ? "Index" : rootMenu.MenuAction;
+                                                var link = Url.Action(action: action, controller: rootMenu.MenuController, values: new { area = rootMenu.MenuArea });
+                                            }
+                                            <a class="s-sidebar-link" href="@link">
+                                                <i class="s-sidebar-icon @rootMenu.MenuIcon"></i>
+                                                <span class="s-sidebar-link-text">@rootMenu.MenuName</span>
+                                            </a>
+                                        </li>
+                                    }
+                                    else if (rootMenu.Type == "Menu")
+                                    {
+                                        string? expandMenu = (rootMenu.MenuName == "Registration" || rootMenu.MenuName == "Report") ? "show" : null;
+                                        string? expandAria = (expandMenu == "show") ? "true" : "false";
+                                        var rootMenuId = $"nav_menu1_{rootIndex}";
+
+                                        <li class="s-sidebar-item has-children">
+                                            <a class="s-sidebar-link @(expandMenu == "show" ? "" : "collapsed")" href="#@rootMenuId" data-bs-toggle="collapse" aria-expanded="@expandAria">
+                                                <i class="s-sidebar-icon @rootMenu.MenuIcon"></i>
+                                                <span class="s-sidebar-link-text">@rootMenu.MenuName</span>
+                                                <em class="s-sidebar-menu-toggle fa fa-angle-right"></em>
+                                            </a>
+
+                                            <ul id="@rootMenuId" class="s-sidebar-menu collapse @expandMenu" data-bs-parent="#s-sidebar">
+                                                @{
+                                                    int itemIndex = 0;
+                                                    var childMenus = UserRole.Where(x => x.ParentId == rootMenu.Id && x.Active == true).OrderBy(x => x.MenuSeq).ToList();
+                                                }
+                                                @foreach (var itemMenu in childMenus)
+                                                {
+                                                    itemIndex++;
+                                                    var itemMenuId = $"{rootMenuId}_{itemIndex}";
+
+                                                    if (itemMenu.MenuName.ToLower().Contains("sparator"))
+                                                    {
+                                                        <li class="s-sidebar-item">
+                                                            <h6 class="s-sidebar-section-title">@itemMenu.MenuName.Replace("sparator", "")</h6>
+                                                        </li>
+                                                    }
+                                                    else if (itemMenu.MenuAccess == "Authorized" || itemMenu.SuperUser == true)
+                                                    {
+                                                        if (itemMenu.Type == "Screen")
+                                                        {
+                                                            <li class="s-sidebar-item">
+                                                                @{
+                                                                    var action = string.IsNullOrWhiteSpace(itemMenu.MenuAction) ? "Index" : itemMenu.MenuAction;
+                                                                    var link = Url.Action(action: action, controller: itemMenu.MenuController, values: new { area = itemMenu.MenuArea });
+                                                                }
+                                                                <a class="s-sidebar-link" href="@link">
+                                                                    <i class="s-sidebar-icon @itemMenu.MenuIcon"></i>
+                                                                    <span class="s-sidebar-link-text">@itemMenu.MenuName</span>
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                        else if (itemMenu.Type == "Menu")
+                                                        {
+                                                            string? expandSub = (rootMenu.MenuName == "Registration" || rootMenu.MenuName == "Report") ? "show" : null;
+                                                            string? expandSubAria = (expandSub == "show") ? "true" : "false";
+
+                                                            <li class="s-sidebar-item has-children">
+                                                                <a class="s-sidebar-link @(expandSub == "show" ? "" : "collapsed")" href="#@itemMenuId" data-bs-toggle="collapse" aria-expanded="@expandSubAria">
+                                                                    <i class="s-sidebar-icon @itemMenu.MenuIcon"></i>
+                                                                    <span class="s-sidebar-link-text">@itemMenu.MenuName</span>
+                                                                    <em class="s-sidebar-menu-toggle fa fa-angle-right"></em>
+                                                                </a>
+
+                                                                <ul id="@itemMenuId" class="s-sidebar-menu collapse @expandSub" data-bs-parent="#@rootMenuId">
+                                                                    @{
+                                                                        int subItemIndex = 0;
+                                                                    }
+                                                                    @foreach (var subItemMenu in UserRole.Where(x => x.ParentId == itemMenu.Id && x.Active == true).OrderBy(x => x.MenuSeq))
+                                                                    {
+                                                                        subItemIndex++;
+                                                                        var subItemMenuId = $"{itemMenuId}_{subItemIndex}";
+
+                                                                        if (subItemMenu.MenuAccess == "Authorized" || subItemMenu.SuperUser == true)
+                                                                        {
+                                                                            if (subItemMenu.Type == "Screen")
+                                                                            {
+                                                                                <li class="s-sidebar-item">
+                                                                                    @{
+                                                                                        var action = string.IsNullOrWhiteSpace(subItemMenu.MenuAction) ? "Index" : subItemMenu.MenuAction;
+                                                                                        var link = Url.Action(action: action, controller: subItemMenu.MenuController, values: new { area = subItemMenu.MenuArea });
+                                                                                    }
+                                                                                    <a class="s-sidebar-link" href="@link">
+                                                                                        <i class="s-sidebar-icon @subItemMenu.MenuIcon"></i>
+                                                                                        <span class="s-sidebar-link-text">@subItemMenu.MenuName</span>
+                                                                                    </a>
+                                                                                </li>
+                                                                            }
+                                                                            else if (subItemMenu.Type == "Menu")
+                                                                            {
+                                                                                string? expandSub2 = (rootMenu.MenuName == "Registration" || rootMenu.MenuName == "Report") ? "show" : null;
+                                                                                string? expandSub2Aria = (expandSub2 == "show") ? "true" : "false";
+
+                                                                                <li class="s-sidebar-item has-children">
+                                                                                    <a class="s-sidebar-link @(expandSub2 == "show" ? "" : "collapsed")" href="#@subItemMenuId" data-bs-toggle="collapse" aria-expanded="@expandSub2Aria">
+                                                                                        <i class="s-sidebar-icon @subItemMenu.MenuIcon"></i>
+                                                                                        <span class="s-sidebar-link-text">@subItemMenu.MenuName</span>
+                                                                                        <em class="s-sidebar-menu-toggle fa fa-angle-right"></em>
+                                                                                    </a>
+
+                                                                                    <ul id="@subItemMenuId" class="s-sidebar-menu collapse @expandSub2" data-bs-parent="#@subItemMenuId">
+                                                                                        @foreach (var subSubItemMenu in UserRole.Where(x => x.ParentId == subItemMenu.Id && x.Active == true).OrderBy(x => x.MenuSeq))
+                                                                                        {
+                                                                                            if (subSubItemMenu.Type == "Screen")
+                                                                                            {
+                                                                                                <li class="s-sidebar-item">
+                                                                                                    @{
+                                                                                                        var action = string.IsNullOrWhiteSpace(subSubItemMenu.MenuAction) ? "Index" : subSubItemMenu.MenuAction;
+                                                                                                        var link = Url.Action(action: action, controller: subSubItemMenu.MenuController, values: new { area = subSubItemMenu.MenuArea });
+                                                                                                    }
+                                                                                                    <a class="s-sidebar-link" href="@link">
+                                                                                                        <i class="s-sidebar-icon @subSubItemMenu.MenuIcon"></i>
+                                                                                                        <span class="s-sidebar-link-text">@subSubItemMenu.MenuName</span>
+                                                                                                    </a>
+                                                                                                </li>
+                                                                                            }
+                                                                                        }
+                                                                                    </ul>
+                                                                                </li>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                </ul>
+                                                            </li>
+                                                        }
+                                                    }
+                                                }
+                                            </ul>
+                                        </li>
+                                    }
+                                }
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <header class="navbar sticky-top s-mobile-header">
+        <button class="s-sidebar-toggler" type="button" id="s-sidebar-toggler" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fa fa-bars"></i>
+        </button>
+        <div class="s-mobile-header-branding">
+            <img class="s-site-logo-img s-mobile-header-logo" />
+            <span class="s-sidebar-band-title" style="font-size:2rem; font-weight:600;"> HMMI</span><span class="s-sidebar-band-title2" style="font-size:2rem; font-weight:600;">Enterprise System</span>
+        </div>
+        <ul class="s-mobile-header-actions">
+            <li>
+                <div class="dropdown">
+                    <a href="javascript:;" class="s-mobile-header-link s-user-profile-link" data-bs-toggle="dropdown" title="admin">
+                        <i class="s-mobile-header-icon fa fa-user"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end s-user-profile-menu">
+                        <div class="s-user-card p-1 mb-2 text-center border-bottom">
+                            <h2 class="s-user-avatar fs-1 mb-0"><i class="fa fa-user"></i></h2>
+                            <p class="s-user-info fs-6 mb-1">@userRes.Name</p>
+                        </div>
+                        <a class="dropdown-item" href="/Access/Logout">
+                            <em class="icon fa fa-sign-out-alt"></em><span> Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </header>
+
+    <main class="s-main" id="main-wrapper">
+        <section class="content">
+            @RenderBody()
+        </section>
+    </main>
+
+    @(Html.DevExtreme().LoadPanel()
+        .ID("loadPanel")
+        .ShadingColor("rgba(0,0,0,0.4)")
+        .Position(p => p.Of("#main-wrapper"))
+        .Visible(false)
+        .ShowIndicator(true)
+        .ShowPane(true)
+        .Shading(true)
+        .HideOnOutsideClick(false)
+        )
+
+    <script>
+        var pendingNotificationResponse = { DiagnoseList: [], VerifyList: [], Data: [] };
+        var currentNotifFilter = 'all';
+        var isMedicalArea = @(isMedicalArea ? "true" : "false");
+
+        $(document).ready(function () {
+            if (isMedicalArea) {
+                CheckUnverifiedRequests();
+            } else {
+                $("#total-notification-badge").text("").hide().addClass("d-none");
+            }
+        });
+
+        !function (a) { var b = /iPhone/i, c = /iPod/i, d = /iPad/i, e = /(?=.*\bAndroid\b)(?=.*\bMobile\b)/i, f = /Android/i, g = /(?=.*\bAndroid\b)(?=.*\bSD4930UR\b)/i, h = /(?=.*\bAndroid\b)(?=.*\b(?:KFOT|KFTT|KFJWI|KFJWA|KFSOWI|KFTHWI|KFTHWA|KFAPWI|KFAPWA|KFARWI|KFASWI|KFSAWI|KFSAWA)\b)/i, i = /IEMobile/i, j = /(?=.*\bWindows\b)(?=.*\bARM\b)/i, k = /BlackBerry/i, l = /BB10/i, m = /Opera Mini/i, n = /(CriOS|Chrome)(?=.*\bMobile\b)/i, o = /(?=.*\bFirefox\b)(?=.*\bMobile\b)/i, p = new RegExp("(?:Nexus 7|BNTV250|Kindle Fire|Silk|GT-P1000)", "i"), q = function (a, b) { return a.test(b) }, r = function (a) { var r = a || navigator.userAgent, s = r.split("[FBAN"); return "undefined" != typeof s[1] && (r = s[0]), s = r.split("Twitter"), "undefined" != typeof s[1] && (r = s[0]), this.apple = { phone: q(b, r), ipod: q(c, r), tablet: !q(b, r) && q(d, r), device: q(b, r) || q(c, r) || q(d, r) }, this.amazon = { phone: q(g, r), tablet: !q(g, r) && q(h, r), device: q(g, r) || q(h, r) }, this.android = { phone: q(g, r) || q(e, r), tablet: !q(g, r) && !q(e, r) && (q(h, r) || q(f, r)), device: q(g, r) || q(h, r) || q(e, r) || q(f, r) }, this.windows = { phone: q(i, r), tablet: q(j, r), device: q(i, r) || q(j, r) }, this.other = { blackberry: q(k, r), blackberry10: q(l, r), opera: q(m, r), firefox: q(o, r), chrome: q(n, r), device: q(k, r) || q(l, r) || q(m, r) || q(o, r) || q(n, r) }, this.seven_inch = q(p, r), this.any = this.apple.device || this.android.device || this.windows.device || this.other.device || this.seven_inch, this.phone = this.apple.phone || this.android.phone || this.windows.phone, this.tablet = this.apple.tablet || this.android.tablet || this.windows.tablet, "undefined" == typeof window ? this : void 0 }, s = function () { var a = new r; return a.Class = r, a }; "undefined" != typeof module && module.exports && "undefined" == typeof window ? module.exports = r : "undefined" != typeof module && module.exports && "undefined" != typeof window ? module.exports = s() : "function" == typeof define && define.amd ? define("isMobile", [], a.isMobile = s()) : a.isMobile = s() }(this);
+
+        function UpdateHeight(correction, gridName) {
+            if (!isMobile.any) {
+                let windowHeight = $(window).height();$("#" + gridName).dxDataGrid("instance").option("height", (windowHeight - correction));
+            } else {
+                $("#" + gridName).dxDataGrid("instance").option("height", 350);
+            }
+        }
+
+        function UpdateHeightTab(correction, tabName) {
+            if (!isMobile.any) {
+                let windowHeight = $(window).height();$("#" + tabName).dxTabPanel("instance").option("height", (windowHeight - correction));
+            }
+        }
+
+        function getLoadPanelInstance() {
+            return $("#loadPanel").dxLoadPanel("instance");
+        }
+
+        $(function () {$("#loadPanel").dxLoadPanel({ message: "Please, wait..." });
+        });
+
+        function DownloadExcel(gridName, fileName) {
+            var workbook = new ExcelJS.Workbook();
+            var worksheet = workbook.addWorksheet("SheetName");
+            DevExpress.excelExporter.exportDataGrid({
+                component: $("#" + gridName).dxDataGrid("instance"),
+                worksheet: worksheet,
+            }).then(function () {
+                workbook.xlsx.writeBuffer().then(function (buffer) {
+                    saveAs(new Blob([buffer], { type: "application/octet-stream" }), fileName);
+                });
+            });
+        }
+
+        function uuidv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                const r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+                function CheckUnverifiedRequests() {
+            if (!isMedicalArea) return;
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReimbursementRequest/GetUnverifiedList",
+                type: "GET",
+                success: function (res) {
+                    var status = res.Status || res.status;
+                    var totalCount = res.Count ?? res.count ?? 0;
+                    var diagnoseCount = res.DiagnoseCount ?? res.diagnoseCount ?? 0;
+                    var verifyCount = res.VerifyCount ?? res.verifyCount ?? 0;
+                    var rejectCount = res.RejectCount ?? res.rejectCount ?? 0;
+
+                    if (res && (status === "Success" || totalCount > 0)) {
+                        $("#total-notification-badge").text(totalCount).show().removeClass("d-none");
+                        $("#NotifBadge").text(totalCount).removeClass("d-none");
+
+                        $("#notif-count-all").text(totalCount);
+                        $("#notif-count-diagnose").text(diagnoseCount);
+                        $("#notif-count-verify").text(verifyCount);
+                        $("#notif-count-reject").text(rejectCount);
+                        pendingNotificationResponse = {
+                            DiagnoseList: res.DiagnoseList || res.diagnoseList || [],
+                            VerifyList: res.VerifyList || res.verifyList || [],
+                            RejectList: res.RejectList || res.rejectList || [],
+                            Data: res.Data || res.data || [],
+                            Count: totalCount
+                        };
+
+                        renderReimbursementItems(pendingNotificationResponse, currentNotifFilter);
+                    } else {
+                        $("#total-notification-badge").text("").hide().addClass("d-none");
+                        $("#NotifBadge").text("0").addClass("d-none");
+                        $("#notif-count-all").text("0");
+                        $("#notif-count-diagnose").text("0");
+                        $("#notif-count-verify").text("0");
+                        $("#notif-count-reject").text("0");
+
+                        pendingNotificationResponse = { DiagnoseList: [], VerifyList: [], RejectList: [], Data: [], Count: 0 };
+                        renderReimbursementItems(pendingNotificationResponse, currentNotifFilter);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Gagal mengambil data notifikasi:", error);
+                    $("#total-notification-badge").text("").hide().addClass("d-none");
+                }
+            });
+        }
+
+        function renderReimbursementItems(data, filter) {
+            filter = filter || 'all';
+            var $container = $("#reimbursement-items-list");
+            $container.empty();
+
+            // Handle camelCase & PascalCase
+            var diagnoseList = data.DiagnoseList || data.diagnoseList || [];
+            var verifyList = data.VerifyList || data.verifyList || [];
+            var rejectList = data.RejectList || data.rejectList || [];
+
+            function sortByLatestDate(a, b) {
+                var dateA = new Date(a.RejectDate || a.rejectDate || a.DateCreated || a.dateCreated || a.ReimbursementDate || a.reimbursementDate || 0);
+                var dateB = new Date(b.RejectDate || b.rejectDate || b.DateCreated || b.dateCreated || b.ReimbursementDate || b.reimbursementDate || 0);
+                return dateB - dateA; 
+            }
+
+            diagnoseList = diagnoseList.slice().sort(sortByLatestDate);
+            verifyList = verifyList.slice().sort(sortByLatestDate);
+            rejectList = rejectList.slice().sort(sortByLatestDate);
+
+            var hasAnyData = (diagnoseList.length > 0 || verifyList.length > 0 || rejectList.length > 0);
+
+            if (!hasAnyData) {
+                $container.append(`
+                    <li class="p-3 text-center text-muted small">
+                        <i class="fa fa-check-circle me-1 text-success"></i> Tidak ada notifikasi.
+                    </li>
+                `);
+                return;
+            }
+
+            // Render Diagnose List
+            if (filter === 'all' || filter === 'diagnose') {
+                if (filter === 'all' && diagnoseList.length > 0) {
+                    $container.append(`
+                        <li class="bg-light px-2 py-1 border-bottom d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark small" style="font-size: 11px; text-transform: uppercase;">
+                                <i class="fa fa-stethoscope text-warning me-1"></i> Diagnosis Not Yet Verified
+                            </span>
+                            <span class="badge bg-warning text-dark" style="font-size: 10px;">${diagnoseList.length}</span>
+                        </li>
+                    `);
+                }
+
+                if (diagnoseList.length > 0) {
+                    diagnoseList.forEach(function (item) {
+                        $container.append(createReimbursementItemElement(item, "diagnose"));
+                    });
+                } else if (filter === 'diagnose') {
+                    $container.append(`<li class="p-3 text-center text-muted small">No Diagnose data found</li>`);
+                }
+            }
+
+            if (filter === 'all' || filter === 'verify') {
+                if (filter === 'all' && verifyList.length > 0) {
+                    $container.append(`
+                        <li class="bg-light px-2 py-1 border-bottom border-top d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark small" style="font-size: 11px; text-transform: uppercase;">
+                                <i class="fa fa-clipboard-check text-success me-1"></i> Waiting Verification
+                            </span>
+                            <span class="badge bg-success" style="font-size: 10px;">${verifyList.length}</span>
+                        </li>
+                    `);
+                }
+
+                if (verifyList.length > 0) {
+                    verifyList.forEach(function (item) {
+                        $container.append(createReimbursementItemElement(item, "verify"));
+                    });
+                } else if (filter === 'verify') {
+                    $container.append(`<li class="p-3 text-center text-muted small">No Verification data found</li>`);
+                }
+            }
+
+            // Render Reject List (Notifikasi untuk admin saat HRD reject klaim)
+            if (filter === 'all' || filter === 'reject') {
+                if (filter === 'all' && rejectList.length > 0) {
+                    $container.append(`
+                        <li class="bg-light px-2 py-1 border-bottom border-top d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-danger small" style="font-size: 11px; text-transform: uppercase;">
+                                <i class="fa fa-times-circle text-danger me-1"></i> Klaim Ditolak (Reject)
+                            </span>
+                            <span class="badge bg-danger" style="font-size: 10px;">${rejectList.length}</span>
+                        </li>
+                    `);
+                }
+
+                if (rejectList.length > 0) {
+                    rejectList.forEach(function (item) {
+                        $container.append(createReimbursementItemElement(item, "reject"));
+                    });
+                } else if (filter === 'reject') {
+                    $container.append(`<li class="p-3 text-center text-muted small">Tidak ada data klaim yang ditolak</li>`);
+                }
+            }
+        }
+
+        function filterReimbursementNotif(filterType, e) {
+            if (e) e.stopPropagation();
+            currentNotifFilter = filterType;
+
+            $(".notif-tab-btn").removeClass("btn-primary btn-danger active").addClass("btn-outline-primary");
+            if (filterType === 'reject') {
+                $("#notif-tab-reject").removeClass("btn-outline-danger btn-outline-primary").addClass("btn-danger active");
+            } else {
+                $("#notif-tab-reject").removeClass("btn-danger active").addClass("btn-outline-danger");
+                $("#notif-tab-" + filterType).removeClass("btn-outline-primary").addClass("btn-primary active");
+            }
+
+            renderReimbursementItems(pendingNotificationResponse, filterType);
+        }
+
+        function createReimbursementItemElement(item, type) {
+            var noReimbursement = item.reimbursementNo || item.ReimbursementNo || "No Data";
+            var namaKaryawan = item.employeeName || item.EmployeeName || "Unknown";
+            var tanggal = item.reimbursementDate || item.ReimbursementDate;
+            var formattedDate = tanggal ? String(tanggal).substring(0, 10) : "-";
+            var rejectReason = item.rejectReason || item.RejectReason || "Ditolak HRD";
+            var reimbursementId = item.id || item.Id || "";
+
+            var isDiagnose = (type === "diagnose");
+            var isReject = (type === "reject");
+
+            var badgeHtml = isReject
+                ? `<span class="badge bg-danger text-white py-1 px-2" style="font-size: 10px;"><i class="fa fa-times-circle me-1"></i>Ditolak HRD</span>`
+                : isDiagnose
+                ? `<span class="badge bg-warning text-dark py-1 px-2" style="font-size: 10px;"><i class="fa fa-stethoscope me-1"></i>Diagnosis Not Verified Yet</span>`
+                : `<span class="badge bg-success text-white py-1 px-2" style="font-size: 10px;"><i class="fa fa-clipboard-check me-1"></i>Ready to Verify</span>`;
+
+            var statusDesc = isReject
+                ? `Pengajuan untuk <span class="fw-bold text-dark">${namaKaryawan}</span> <span class="text-danger fw-bold">ditolak HRD</span>: <span class="fst-italic text-dark">${rejectReason}</span>`
+                : isDiagnose
+                ? `submitted by <span class="fw-bold text-dark">${namaKaryawan}</span> is pending diagnose verification.`
+                : `submitted by <span class="fw-bold text-dark">${namaKaryawan}</span> is pending final verification.`;
+
+            var targetUrl = isReject
+                ? "/MedicalReimbursement/ReimbursementRequest/Update?id=" + encodeURIComponent(reimbursementId)
+                : isDiagnose
+                ? "/MedicalReimbursement/DiagnoseRequest/Index?barcode=" + encodeURIComponent(noReimbursement)
+                : "/MedicalReimbursement/Verify/Index?barcode=" + encodeURIComponent(noReimbursement);
+
+            var li = $(`
+                <li class="border-bottom list-group-item-action p-2 notif-item" style="cursor: pointer; transition: background 0.15s ease;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="flex-grow-1 pe-2">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="fw-bold text-primary" style="font-size: 12px;">${noReimbursement}</span>
+                                ${badgeHtml}
+                            </div>
+                            <p class="mb-1 text-secondary" style="font-size: 12px; line-height: 1.3;">
+                                ${statusDesc}
+                            </p>
+                            <small class="text-muted" style="font-size: 11px;"><i class="fa fa-calendar-alt me-1"></i>${formattedDate}</small>
+                        </div>
+                        <i class="fa fa-chevron-right text-muted" style="font-size: 12px;"></i>
+                    </div>
+                </li>
+            `);
+
+            li.on("click", function (e) {
+                e.stopPropagation();
+                window.location.href = targetUrl;
+            });
+
+            return li;
+        }
+
+        function toggleReimbursementList() {
+            var $submenu =$("#reimbursement-submenu");
+            $submenu.slideToggle(200);
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="/js/menu.js"></script>
+</body>
+</html>

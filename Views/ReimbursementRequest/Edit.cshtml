@@ -1,0 +1,1108 @@
+@inject MedicalReimbursement.Services.RoleService roleService
+@model ReimbursementResource
+@{
+    ViewData["Title"] = ViewBag.EditMode + " Reimbursement Request";
+    var buttonPermission = roleService.GetButtonPermission(User, "ReimbursementRequest", "MedicalReimbursement").ToDictionary(p => p.ButtonName, p => p.Sequence);
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"] @Html.Raw(@Model.ApprovalStatusText1)
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        @(Html.DevExtreme().TabPanel()
+                .ID("tabpanel-container")
+                .SelectedIndex(0)
+                .Loop(false)
+                .AnimationEnabled(false)
+                .SwipeEnabled(true)
+                .Items(i =>
+                {
+                    i.Add().Title("Reimbursement Request").Template(new TemplateName("Form"));
+                }).DeferRendering(false)
+                )
+    </div>
+</div>
+
+@using (Html.DevExtreme().NamedTemplate("Form"))
+{
+    <div class="row mx-2 my-2">
+        <div class="col">
+            <div class="col-md-12 col-sm-12 d-flex flex-wrap align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a class="btn btn-warning" data-toggle="tooltip" title="Back" href="@Url.Action("Index")">
+                        <span class="button-inner text-white text-center"><i class="fa fa-arrow-circle-left text-white"></i> Back</span>
+                    </a>
+
+                    @if (buttonPermission.ContainsKey("Add") || buttonPermission.ContainsKey("Update"))
+                    {
+                        <button type="button" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+                            <span class="button-inner text-center"><i class="fa fa-save text-white"></i> Save</span>
+                        </button>
+                    }
+
+                    <button type="button" class="btn btn-info" data-toggle="tooltip" title="Print" onclick="Print()">
+                        <span class="button-inner text-center text-white"><i class="fa fa-print text-white"></i> Print Form Reimbursement</span>
+                    </button>
+                </div>
+            </div>        
+                <div class="col-md-12">
+                    <form id="formEdit">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ApprovalStatus" />
+                        <input type="hidden" asp-for="ApprovalRequestId" />
+                        <input type="hidden" asp-for="ApprovalStatusText" />
+                        <input type="hidden" asp-for="DocStatus" />
+                        <div class="card border-0 shadow-none">
+                            <div class="card-body">
+
+                                <div class="form-group row mb-2 align-items-center">
+                                    <label class="col-12 col-md-2 col-form-label font-weight-bold" style="line-height: 1.2;">Reimbursement Number</label>
+                                    <div class="col-12 col-md-3 mb-2 mb-md-0">
+                                        @(Html.DevExtreme().TextBoxFor(m => m.ReimbursementNo).ReadOnly(true))
+                                    </div>
+                                    <div class="d-none d-md-block col-md-2"></div>
+                                    <label class="col-12 col-md-2 col-form-label font-weight-bold" style="line-height: 1.2;">Reimbursement Date</label> 
+                                    <div class="col-12 col-md-3"> 
+                                        @(Html.DevExtreme().DateBoxFor(m => m.ReimbursementDate).DisplayFormat("yyyy-MM-dd"))
+                                    </div>
+                                
+                                </div>
+                                <div class="form-group row mb-4">
+                                
+                                    <label class="col-12 col-md-2 col-form-label font-weight-bold">Employee</label>
+                                    <div class="col-12 col-md-2 mb-1 mb-md-0">
+                                        @(Html.DevExtreme().DropDownBox()
+                                            .DataSource(d => d.Mvc()
+                                                .Controller("ReimbursementRequest")
+                                                .LoadAction("GetEmployeeLookup")
+                                                .LoadParams(new { selectedEmployeeId = Model?.EmployeeId })
+                                                .Key("Id")
+                                            )
+                                            .ID("EmployeeId")
+                                            .Name("EmployeeId")
+                                            .Value(Model?.EmployeeId)
+                                            .ValueExpr("Id")
+                                            .DisplayExpr("EmployeeNo")
+                                            .DropDownOptions(o => o.Width(800))
+                                            .ContentTemplate(new TemplateName("GridLookupEmp"))
+                                            .OnValueChanged("onEmployeeChange")
+                                            .ValidationError(false)
+                                        )
+                                    </div>
+
+                                    <div class="col-12 col-md-3 mb-2 mb-md-0">
+                                        @(Html.DevExtreme().TextBoxFor(m => m.EmployeeName).ID("EmployeeName").ReadOnly(true))
+                                    </div>
+                                
+                                    <div class="col-12 col-md-2 mb-2 mb-md-0">
+                                        @(Html.DevExtreme().TextBoxFor(m => m.Division).ID("Division").ReadOnly(true))
+                                    </div>
+                                
+                                    <div class="col-12 col-md-3">
+                                        @(Html.DevExtreme().TextBoxFor(m => m.Department).ID("Department").ReadOnly(true))
+                                    </div>
+
+                                </div>
+                               
+                                <div class="form-group row mb-3">
+                                    <div class="col-12 d-flex flex-wrap gap-2">
+                                       <button type="button" class="btn btn-sm btn-success flex-fill flex-md-grow-0" onclick="AddNewRow()">Add New</button>
+                                        <button type="button" class="btn btn-sm btn-info text-white flex-fill flex-md-grow-0" onclick="UpdateRow()">Update</button>
+                                        <button type="button" class="btn btn-sm btn-danger flex-fill flex-md-grow-0" onclick="DeleteRow()">Delete</button>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                                            @(
+                                                Html.DevExtreme().DataGrid<ReimbursementDetailResource>()
+                                                    .ID("gridDetail")                                        
+                                                    .Sorting(sorting => sorting.Mode(GridSortingMode.Multiple))
+                                                    .RowAlternationEnabled(true)
+                                                    .ShowRowLines(true)
+                                                    .HeaderFilter(headerFilter => headerFilter.Visible(true).Search(s => s.Enabled(true)))
+                                                    .Paging(paging => paging.PageSize(20))
+                                                    .Pager(pager =>
+                                                    {
+                                                        pager.Visible(true);
+                                                        pager.DisplayMode(GridPagerDisplayMode.Compact);
+                                                        pager.ShowPageSizeSelector(true);
+                                                        pager.AllowedPageSizes(new JS("[20, 50, 100, 'all']"));
+                                                        pager.ShowInfo(true);
+                                                        pager.ShowNavigationButtons(true);
+                                                    })
+                                                    .Scrolling(s => s.Mode(GridScrollingMode.Standard).ShowScrollbar(ShowScrollbarMode.Always))
+                                                    .RemoteOperations(false)
+                                                    .FocusedRowEnabled(true)
+                                                    .Selection(s => s.Mode(SelectionMode.Single))
+                                                    .ColumnAutoWidth(true)
+                                                    .WordWrapEnabled(false)
+                                                    .ShowBorders(true)                                                                                                                                                                                                                                            
+                                                    .Summary(s => s.TotalItems(items => {
+                                                        items.AddFor(m => m.Amount).SummaryType(SummaryType.Sum).DisplayFormat("{0}").ValueFormat("#,##0.##");
+                                                        items.AddFor(m => m.ApprovedAmount).SummaryType(SummaryType.Sum).DisplayFormat("{0}").ValueFormat("#,##0.##");                                        
+                                                    }))
+                                                    .Columns(columns =>
+                                                    {
+                                                        columns.AddFor(m => m.Id).Visible(false);
+                                                        columns.AddFor(m => m.MedicalProviderId).Visible(false);
+                                                        columns.AddFor(m => m.PatientId).Visible(false);
+                                                        columns.AddFor(m => m.CostCodeId).Visible(false);
+                                                        columns.AddFor(m => m.AttachmentName).Visible(false);
+                                                        columns.AddFor(m => m.AttachmentPath).Visible(false);
+                                                        columns.AddFor(m => m.ProviderName).Caption("Hospital/Clinic");
+                                                        columns.AddFor(m => m.InvoiceNumber);
+                                                        columns.AddFor(m => m.InvoiceDate).Format("yyyy-MM-dd");
+                                                        columns.AddFor(m => m.CostCode);
+                                                        columns.AddFor(m => m.PatientName);
+                                                        columns.AddFor(m => m.PatientCode);
+                                                        columns.AddFor(m => m.Amount).Format("#,##0.##");
+                                                        columns.AddFor(m => m.ApprovedAmount).Format("#,##0.##");
+                                                        columns.AddFor(m => m.Description);
+                                                        columns.AddFor(m => m.Remark);                                        
+                                                        columns.AddFor(m => m.ClinicDiagnose).Caption("Clinic Diagnose").Visible(false);
+                                                        columns.AddFor(m => m.DiagnoseStatus).Caption("Diagnose Status").Visible(false);                                        
+                                                        columns.AddFor(m => m.DiagnoseBy).Visible(false);                                        
+                                                        columns.AddFor(m => m.VerificationStatus).Caption("Verification Status");                                        
+                                                        columns.AddFor(m => m.VerificationBy).Caption("Verified By").Visible(false);                                        
+                                                    })
+                                            )
+                                        </div>
+                                    </div>
+                                </div>
+                        
+                            </div>
+                        </div>
+                    </form>
+                </div>            
+        </div>        
+    </div>
+}
+
+@using (Html.DevExtreme().NamedTemplate("GridLookupEmp"))
+{
+    @(Html.DevExtreme().DataGrid()
+            .ID("embedded-datagrid")
+            .DataSource(new JS(@"component.getDataSource()"))
+            .Columns(columns =>
+            {
+                columns.Add().DataField("EmployeeNo").Caption("NIK").Width(100).SortOrder(SortOrder.Asc).SortIndex(0);
+                columns.Add().DataField("EmployeeName").Caption("Name").Width(250);
+                columns.Add().DataField("Division").Caption("Division").Width(250);
+                columns.Add().DataField("DepartmentName").Caption("Department").Width(250); 
+            })
+        .HoverStateEnabled(true)
+        .RemoteOperations(true)
+        .Paging(p => p.PageSize(10))
+        .FilterRow(f => f.Visible(true))
+        .Scrolling(s => s.Mode(GridScrollingMode.Virtual))
+        .Height(345)
+        .Selection(s => s.Mode(SelectionMode.Single))
+        .SelectedRowKeys(new JS(@"component.option(""value"") ? [component.option(""value"")] : []"))
+        .OnSelectionChanged(@<text>
+                                 function(selectedItems) {
+                                 var keys = selectedItems.selectedRowKeys;
+                                 component.option("value", keys);
+                                 component.close();
+                                 }
+                             </text>)
+            )
+}
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-detail")
+    .MaxWidth(760)
+    .MaxHeight(720)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-diagnose")
+    .MaxWidth(1100)
+    .MaxHeight(620)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-verification")
+    .MaxWidth(900)
+    .MaxHeight(490)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@(Html.DevExtreme().Popup()
+    .ID("FilePreviewPopup")
+    .Title("Pratinjau File")
+    .Width("80%")
+    .Height("90%")
+    .Visible(false)
+    .ShowCloseButton(true)
+    .ContentTemplate(@<text>
+        <iframe id="PopupPreviewFrame" class="w-100 h-100" style="border:none;"></iframe>
+    </text>)
+    .OnHidden(@<text>
+        function() {
+            $("#PopupPreviewFrame").attr("src", "");
+        }
+    </text>)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template-detail"))
+{
+
+    <form id="formEditDetail">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="IdDetail" name="Id" />
+        <input type="hidden" id="DiagnoseRemark" name="DiagnoseRemark" />
+
+        <div class="card border-0 shadow-none">
+    <div class="card-body p-0">
+
+        <div class="row mt-4 mb-2">
+            <div class="col-12 d-flex justify-content-end">
+                <button type="button" id="btnSaveDetail" class="btn btn-success px-4" data-toggle="tooltip" title="Save" onclick="SaveDetail()">
+                    <i class="fa fa-check-circle text-white me-1"></i> Ok
+                </button>
+            </div>
+        </div>
+        
+        <!-- 1. Hospital/Clinic -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Hospital/Clinic <span class="text-danger">*</span></label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().SelectBox()
+                    .ID("MedicalProviderId")
+                    .Name("MedicalProviderId")
+                    .DataSource(d => d.Mvc().Controller("MedicalProvider").LoadAction("GetList").Key("Id"))
+                    .DisplayExpr("Name")
+                    .ValueExpr("Id")
+                    .SearchEnabled(true)
+                    .ShowClearButton(true)
+                )
+            </div>
+        </div>
+
+        <!-- 2. Diagnose -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Diagnose</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().SelectBox()
+                    .ID("DiagnoseId")
+                    .Name("DiagnoseId")
+                    .DataSource(d => d.Mvc()
+                        .Controller("Diagnose")
+                        .LoadAction("GetLookup")
+                        .Key("Id")
+                        .LoadMode(DataSourceLoadMode.Raw))
+                    .DisplayExpr("Description")
+                    .ValueExpr("Id")
+                    .SearchEnabled(true)
+                    .ShowClearButton(true)
+                    .Placeholder("Select diagnose...")
+                    .OnValueChanged("onDiagnoseChanged")
+                )              
+            </div>
+        </div>
+
+        <!-- Clinic Diagnose -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Clinic Diagnose</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().TextBox()
+                    .ID("ClinicDiagnose")
+                    .Name("ClinicDiagnose")
+                    .Placeholder("Enter clinic diagnose (optional)")
+                )
+            </div>
+        </div>
+
+        <!-- 3. Invoice No & Invoice Date -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Invoice No</label>
+            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                @(Html.DevExtreme().TextBox()
+                    .ID("InvoiceNumber")
+                    .Name("InvoiceNumber")
+                )
+            </div>
+            
+            <label class="col-12 col-md-2 col-form-label fw-semibold">Invoice Date <span class="text-danger">*</span></label>
+            <div class="col-12 col-md-3">
+                @(Html.DevExtreme().DateBox()
+                    .ID("InvoiceDate")
+                    .Name("InvoiceDate")
+                    .DisplayFormat("yyyy-MM-dd")
+                )
+            </div>
+        </div>
+        
+        <!-- 4. Patient -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Patient</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().SelectBox()
+                    .ID("PatientId")
+                    .Name("PatientId")
+                    .DataSource(d => d.Mvc()
+                        .Controller("EmployeeFamily")
+                        .LoadAction("GetLookupMR")
+                        .LoadParams(new { employeeId = new JS("GetEmployeeId") })
+                        .Key("value"))
+                    .DisplayExpr("display")
+                    .ValueExpr("value")
+                    .SearchEnabled(true)
+                    .ShowClearButton(true)
+                )
+            </div>
+        </div>
+
+        <!-- 5. Cost Code -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Cost Code</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().SelectBox()
+                    .ID("CostCodeId")
+                    .Name("CostCodeId")
+                    .DataSource(d => d.Mvc().Controller("CostCode").LoadAction("GetLookup").Key("Id"))
+                    .DisplayExpr("Description")
+                    .ValueExpr("Id")
+                    .SearchEnabled(true)
+                    .ShowClearButton(true)
+                )
+            </div>
+        </div>
+        
+        <!-- 6. Amount -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Amount <span class="text-danger">*</span></label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().NumberBox()
+                    .ID("Amount")
+                    .Name("Amount")
+                    .Format("#,##0.00")
+                    .ShowSpinButtons(true)
+                )
+            </div>
+        </div>
+
+        <!-- 7. Description -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Description</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().TextArea()
+                    .ID("Description")
+                    .Name("Description")
+                    .Height(80)
+                )
+            </div>
+        </div>
+
+        <!-- 8. Receipt File -->
+        <div class="row mb-3">
+            <label class="col-12 col-md-3 col-form-label fw-semibold">Receipt File</label>
+            <div class="col-12 col-md-9">
+                @(Html.DevExtreme().FileUploader()
+                    .ID("DetailAttachmentFileDevEx")
+                    .Name("DetailAttachmentFileDevEx")
+                    .SelectButtonText("Select Receipt File")
+                    .LabelText("")
+                    .Accept(".pdf, image/*")
+                    .AllowedFileExtensions(new[] { ".pdf", ".jpg", ".jpeg", ".png" })
+                    .UploadMode(FileUploadMode.UseForm)
+                    .ShowFileList(false)
+                    .Multiple(true)
+                    .OnValueChanged("onDetailFileChanged")
+                )
+
+                <!-- Informasi File -->
+                <div id="ExistingFileInfo" style="display:none; margin-top: 5px; margin-bottom:8px;">
+                    <span style="font-size: 13px; font-weight: 500; color: #333333;">
+                        <i class="fa fa-check-circle" style="color: #198754;"></i> Saved file: 
+                        <a id="ExistingFileLink" href="javascript:void(0)" target="_blank" style="color: #0d6efd; text-decoration: underline; font-weight: bold; margin-left: 4px;">
+                            <span id="ExistingFileName"></span>
+                        </a>
+                    </span>
+                </div>
+ 
+                <div id="PreviewContainer" class="mt-2" style="display:none;">
+                    <small class="text-primary fw-bold">Files ready to upload:</small>
+                    <ul id="FileList" class="list-group mt-1" style="max-height: 150px; overflow-y: auto;">
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    </form>
+}
+@section scripts
+{   
+    <script>
+        var DetailEditMode = "";
+        var accumulatedFiles = [];
+
+        $(document).ready(function () {
+             let gridName = "gridDetail";
+             var correction = 320;
+
+             window.onresize = function () {
+                UpdateHeightTab(30, "tabpanel-container");
+                UpdateHeight(correction, gridName);
+            };
+
+            UpdateHeightTab(100, "tabpanel-container");
+            UpdateHeight(correction, gridName);
+            Search();
+            LoadAttachmentInfo();
+        });
+      
+        function Search() {
+            var grid = $("#gridDetail").dxDataGrid("instance");
+
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/ReimbursementRequest/GetDetailRequest"
+            });
+
+            grid.option("onCellPrepared", function (e) {
+                if (e.rowType === "data" && (e.column.dataField === "DiagnoseStatus" || e.column.dataField === "VerificationStatus")) {
+                    var value = e.value || "";
+                    var badgeClass = "badge bg-secondary";
+
+                    if (value === "Approved") badgeClass = "badge bg-success";
+                    else if (value === "Rejected") badgeClass = "badge bg-danger";
+
+                    e.cellElement.css("text-align", "center");
+                    e.cellElement.html(`<span class="${badgeClass}">${value}</span>`);
+                }
+            });
+
+            grid.option("dataSource", myStore);
+            grid.getDataSource().reload();
+        }
+
+        function onEmployeeChange(e) {
+            var $dataGrid = $("#embedded-datagrid");
+            if ($dataGrid.length) {
+                var dataGrid = $dataGrid.dxDataGrid("instance");
+                var _grid = dataGrid.selectRows(e.value, false);
+                var _data = $dataGrid.dxDataGrid("instance").getSelectedRowsData();
+                if (_data.length > 0) {
+                    $('#EmployeeName').dxTextBox('instance').option('value', _data[0].EmployeeName || '');
+                    $('#Division').dxTextBox('instance').option('value', _data[0].Division || '-');
+                    $('#Department').dxTextBox('instance').option('value', _data[0].DepartmentName || _data[0].Department || '-'); // <--- Diperbaiki ke DepartmentName
+                }
+            }
+        }
+
+        function GetEmployeeId() {
+            var employeeBox = $("#EmployeeId").dxDropDownBox("instance");
+            return employeeBox ? employeeBox.option("value") : null;
+        }
+
+        function ReloadPatientLookup() {
+            var patientBox = $("#PatientId").dxSelectBox("instance");
+            if (patientBox) {
+                patientBox.getDataSource().reload();
+            }
+        }
+
+        function onDiagnoseChanged(e) {
+            var text = e.component.option("text") || "";
+            $("#DiagnoseRemark").val(text);
+        }
+
+        function ClearDetailForm() {
+            $("#IdDetail").val("");
+            $("#MedicalProviderId").dxSelectBox("instance").option("value", null);
+            if ($("#DiagnoseId").length && $("#DiagnoseId").dxSelectBox("instance")) {
+                $("#DiagnoseId").dxSelectBox("instance").option("value", null);
+            }
+            if ($("#ClinicDiagnose").length && $("#ClinicDiagnose").dxTextBox("instance")) {
+                $("#ClinicDiagnose").dxTextBox("instance").option("value", "");
+            }
+            $("#DiagnoseRemark").val("");
+            $("#InvoiceNumber").dxTextBox("instance").option("value", "");
+            $("#InvoiceDate").dxDateBox("instance").option("value", new Date());
+            $("#PatientId").dxSelectBox("instance").option("value", null);
+            $("#CostCodeId").dxSelectBox("instance").option("value", null);
+            $("#Amount").dxNumberBox("instance").option("value", 0);
+            $("#Description").dxTextArea("instance").option("value", "");   
+            
+            var popupContent = $(".dx-popup-content");
+            if (popupContent.length > 0) {
+                try {
+                    var uploader = popupContent.find("#DetailAttachmentFileDevEx").dxFileUploader("instance");
+                    if (uploader) uploader.reset();
+                } catch(e) {}
+
+                popupContent.find("#ExistingFileInfo").hide();
+                popupContent.find("#ExistingFileName").text("");
+                popupContent.find("#ExistingFileLink").attr("href", "javascript:void(0)");
+                popupContent.find("#PreviewContainer").hide();
+            }
+        }
+
+        function AddNewRow() {
+            if (!GetEmployeeId()) {
+                Message("Please select an employee before adding a claim detail.", "e").show();
+                return;
+            }
+
+            DetailEditMode = "AddDetail";
+            const popup = $("#popup-detail").dxPopup("instance");
+            popup.option({
+                title: "Add Claim Detail",
+                contentTemplate: $("#template-detail")
+            });
+            popup.show().done(function () {
+                ClearDetailForm();
+                ReloadPatientLookup();
+            });
+        }
+
+        function UpdateRow() {
+            var dataGrid = $("#gridDetail").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            if (!selectedRowsData || selectedRowsData.length === 0) {
+                Message("Please select detail data", "e").show();
+                return;
+            }
+            var data = selectedRowsData[0];
+            var targetId = data.Id || data.id;
+
+            ReloadPatientLookup();
+            DetailEditMode = "UpdateDetail";
+            const popup = $("#popup-detail").dxPopup("instance");
+            popup.option({
+                title: "Update Claim Detail",
+                contentTemplate: $("#template-detail")
+            });
+
+            popup.show().done(function () {
+                var popupContent = $(".dx-popup-content");
+
+                popupContent.find("#IdDetail").val(targetId);
+                $("#MedicalProviderId").dxSelectBox("instance").option("value", data.MedicalProviderId || data.medicalProviderId);
+                if ($("#DiagnoseId").length && $("#DiagnoseId").dxSelectBox("instance")) {
+                    $("#DiagnoseId").dxSelectBox("instance").option("value", data.DiagnoseId || data.diagnoseId || null);
+                }
+                if ($("#ClinicDiagnose").length && $("#ClinicDiagnose").dxTextBox("instance")) {
+                    $("#ClinicDiagnose").dxTextBox("instance").option("value", data.ClinicDiagnose || data.clinicDiagnose || "");
+                }
+                $("#DiagnoseRemark").val(data.DiagnoseRemark || data.diagnoseRemark || "");
+                $("#InvoiceNumber").dxTextBox("instance").option("value", data.InvoiceNumber || data.invoiceNumber);
+                $("#InvoiceDate").dxDateBox("instance").option("value", data.InvoiceDate || data.invoiceDate);
+                $("#Amount").dxNumberBox("instance").option("value", data.Amount || data.amount);
+                $("#Description").dxTextArea("instance").option("value", data.Description || data.description);
+
+                $('#CostCodeId').dxSelectBox('instance').getDataSource().reload().done(function () {
+                        $('#CostCodeId').dxSelectBox('instance').option('value', data.CostCodeId || data.costCodeId);
+                });
+                $('#PatientId').dxSelectBox('instance').getDataSource().reload().done(function () {
+                        $('#PatientId').dxSelectBox('instance').option('value', data.PatientId || data.patientId);
+                });
+
+                try {
+                    var uploaderElement = popupContent.find("#DetailAttachmentFileDevEx");
+                    if(uploaderElement.length > 0) {
+                         var uploader = uploaderElement.dxFileUploader("instance");
+                         if (uploader) uploader.reset();
+                    }
+                } catch(e) {}
+                var attName = data.AttachmentName || data.attachmentName || data.ATTACHMENTNAME;
+                var attPath = data.AttachmentPath || data.attachmentPath || data.ATTACHMENTPATH;
+
+                if (attName && attPath) {
+                    var receiptUrl = "/MedicalReimbursement/ReimbursementRequest/ViewDetailAttachment?path=" + encodeURIComponent(attPath) + "&fileName=" + encodeURIComponent(attName);
+                    
+                    popupContent.find("#ExistingFileInfo").show();
+                    popupContent.find("#ExistingFileName").text(attName);
+                    popupContent.find("#ExistingFileLink").attr("href", receiptUrl);
+                    popupContent.find("#PreviewContainer").hide();
+                } else {
+                    popupContent.find("#ExistingFileInfo").hide();
+                    popupContent.find("#ExistingFileName").text("");
+                    popupContent.find("#ExistingFileLink").attr("href", "javascript:void(0)");
+                    popupContent.find("#PreviewContainer").hide();
+                }
+            });
+        }
+
+        function SaveDetail() {
+            var formElement = $("#formEditDetail")[0]; 
+            if (!formElement) return; 
+
+            getLoadPanelInstance().show();
+    
+            var formData = new FormData(formElement); 
+            formData.set("ApprovedAmount", 0);
+
+            var diagBox = $("#DiagnoseId").dxSelectBox("instance");
+            if (diagBox) {
+                var diagText = diagBox.option("text") || "";
+                formData.set("DiagnoseRemark", diagText);
+            }
+
+            if (accumulatedFiles && accumulatedFiles.length > 0) {
+                accumulatedFiles.forEach(function (file, index) {
+                    formData.append("files[" + index + "]", file);
+                });
+            }
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReimbursementRequest/" + DetailEditMode, 
+                type: "post",
+                data: formData,
+                contentType: false, 
+                processData: false
+            })
+            .done(function (res) {
+                getLoadPanelInstance().hide();
+                if (res.Status == "Success") {
+                    $("#popup-detail").dxPopup("instance").hide();
+                    $("#gridDetail").dxDataGrid("instance").refresh();
+                    Message("Detail saved temporarily! Please click the MAIN SAVE button at the top.", "s").show();
+                }else if (res.Status == "Warning") {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    
+                    $("#popup-detail").dxPopup("instance").hide();
+                    $("#gridDetail").dxDataGrid("instance").refresh();
+                    
+                    Message(message, "i").show();
+                }
+                else {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    Message(message, "e").show();
+                }
+            })
+            .fail(function (xhr, status, error) {
+                getLoadPanelInstance().hide();
+                Message(error + ", " + xhr.responseText, "e").show();
+            });
+        }
+
+        function DeleteRow() {
+            var dataGrid = $("#gridDetail").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                Message("Please select detail data", "e").show();
+                return;
+            }
+
+            var result = ConfirmDelete();
+            result.show().done(function (dialogResult) {
+                if (dialogResult) {
+                    $.post("/MedicalReimbursement/ReimbursementRequest/DeleteDetail", { id: data.Id || data.id })
+                        .done(function () {
+                            Search();
+                        })
+                        .fail(function (xhr, status, error) {
+                            Message(error + ", " + xhr.responseText, "e").show();
+                        });
+                }
+            });
+        }
+
+        function BuildAttachmentViewUrl(reimbursementId) {
+            return "/MedicalReimbursement/ReimbursementRequest/ViewAttachment?reimbursementId=" + reimbursementId + "&v=" + new Date().getTime();
+        }
+
+        function LoadAttachmentForPopup(linkSelector, frameSelector, emptySelector) {
+            var reimbursementId = GetReimbursementId();
+
+            $(linkSelector).addClass("d-none").attr("href", "javascript:void(0)").text("");
+            $(frameSelector).addClass("d-none").attr("src", "");
+            $(emptySelector).removeClass("d-none").text("No attachment uploaded.");
+
+            if (!reimbursementId) {
+                $(emptySelector).text("Reimbursement not saved yet.");
+                return;
+            }
+
+            $.get("/MedicalReimbursement/ReimbursementRequest/GetAttachment", { reimbursementId: reimbursementId })
+                .done(function (res) {
+                    if (res && (res.FileName || res.fileName)) {
+                        var fileName = res.FileName || res.fileName;
+                        var viewUrl = BuildAttachmentViewUrl(reimbursementId);
+
+                        $(linkSelector)
+                            .removeClass("d-none")
+                            .attr("href", viewUrl)
+                            .find("span").text(fileName);
+
+                        $(frameSelector)
+                            .removeClass("d-none")
+                            .attr("src", viewUrl);
+
+                        $(emptySelector).addClass("d-none");
+                    }
+                })
+                .fail(function () {
+                    $(emptySelector).text("Failed to load attachment.");
+                });
+        }
+
+        function DiagnoseRow() {
+            var dataGrid = $("#gridDetail").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            if (!selectedRowsData || selectedRowsData.length === 0) {
+                Message("Please select detail data", "e").show();
+                return;
+            }
+            var data = selectedRowsData[0];
+            var targetId = data.Id || data.id;
+
+            const popup = $("#popup-diagnose").dxPopup("instance");
+            popup.option({
+                title: "Diagnose Claim Detail",
+                contentTemplate: $("#template-diagnose")
+            });
+
+            popup.show().done(function () {
+                var popupContent = $(".dx-popup-content");
+                $("#DiagnoseId").dxSelectBox("instance").option("value", data.DiagnoseId || data.diagnoseId || null);
+                $("#DiagnoseReason").dxTextArea("instance").option("value", data.DiagnoseReject || data.diagnoseReject || "");
+                var detailStore = dataGrid.getDataSource().store();
+                detailStore.byKey(targetId).done(function (dataItem) {
+                    var attName = dataItem.AttachmentName || dataItem.attachmentName;
+                    var attPath = dataItem.AttachmentPath || dataItem.attachmentPath;
+
+                    if (attName && attPath) {
+                        var receiptUrl = "/MedicalReimbursement/ReimbursementRequest/ViewDetailAttachment?path=" + encodeURIComponent(attPath) + "&fileName=" + encodeURIComponent(attName);
+
+                        popupContent.find("#DiagnoseReceiptLink")
+                            .removeClass("d-none")
+                            .attr("href", receiptUrl)
+                            .find("span").text(attName);
+                        
+                        popupContent.find("#DiagnoseReceiptFrame")
+                            .removeClass("d-none")
+                            .attr("src", receiptUrl);
+
+                        popupContent.find("#DiagnoseReceiptEmpty").addClass("d-none");
+                    } else {
+                        popupContent.find("#DiagnoseReceiptLink").addClass("d-none");
+                        popupContent.find("#DiagnoseReceiptFrame").addClass("d-none").attr("src", "");
+                        popupContent.find("#DiagnoseReceiptEmpty").removeClass("d-none");
+                    }
+                });
+            });
+        }
+
+        function ClearDiagnoseForm() {
+            $("#DiagnoseId").dxSelectBox("instance").option("value", null);
+            $("#DiagnoseReason").dxTextArea("instance").option("value", "");
+        }
+
+        
+
+        function Print() {
+            var url = "/MedicalReimbursement/ReimbursementRequest/Print?id=@Model.Id";
+            window.open(url, '_blank');
+        }
+
+        function SaveData() {
+            var form = $("#formEdit")[0];
+            if (!form) return;
+
+            getLoadPanelInstance().show();
+            var formData = new FormData(form);
+            formData.set("ApprovedAmount", 0);
+
+            var editMode = "@ViewBag.EditMode";
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReimbursementRequest/" + editMode,
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+            .done(function (res) {
+                getLoadPanelInstance().hide();
+                if (res.Status == "Success") {
+                    window.location.href = "/MedicalReimbursement/ReimbursementRequest/Update/" + res.DocId;
+                }
+                else if (res.Status == "Warning") {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    Message(message, "i").show();
+                    setTimeout(function () {
+                        window.location.href = "/MedicalReimbursement/ReimbursementRequest/Update/" + res.DocId;
+                    }, 3000);
+                }
+                else {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    Message(message, "e").show();
+                }
+            })
+            .fail(function (xhr, status, error) {
+                getLoadPanelInstance().hide();
+                Message(error + ", " + xhr.responseText, "e").show();
+            });
+}
+
+        function GetAntiForgeryToken() {
+            return $('input[name="__RequestVerificationToken"]').first().val();
+        }
+
+        function GetReimbursementId() {
+            var id = $("#Id").val();
+            if (!id || id === "00000000-0000-0000-0000-000000000000") {
+                return null;
+            }
+            return id;
+        }
+
+        var currentUploadedAttachment = null;
+
+        function SetAttachmentInfoText(text, cssClass) {
+            $("#AttachmentInfo")
+                .removeClass("text-muted text-success text-warning text-danger")
+                .addClass(cssClass || "text-muted")
+                .text(text);
+        }
+
+        function GetSelectedAttachmentFileName() {
+            var fileInput = $("#AttachmentFile")[0];
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                return "";
+            }
+            return fileInput.files[0].name || "";
+        }
+
+        function RenderAttachmentInfo() {
+            var selectedFileName = GetSelectedAttachmentFileName();
+            var id = GetReimbursementId();
+
+            if (selectedFileName) {
+                SetAttachmentInfoText("Selected file: " + selectedFileName, "text-warning");
+                return;
+            }
+
+            if (!id) {
+                SetAttachmentInfoText("No reimbursement data yet. Please save first.", "text-muted");
+                return;
+            }
+
+            if (currentUploadedAttachment && (currentUploadedAttachment.FileName || currentUploadedAttachment.fileName)) {
+                var fileName = currentUploadedAttachment.FileName || currentUploadedAttachment.fileName;
+                var uploadedAtDate = currentUploadedAttachment.UploadedAt || currentUploadedAttachment.uploadedAt;
+                var uploadedAt = uploadedAtDate ? new Date(uploadedAtDate).toLocaleString() : "-";
+                var version = currentUploadedAttachment.Id || currentUploadedAttachment.id || Date.now();
+                var viewUrl = "/MedicalReimbursement/ReimbursementRequest/ViewAttachment?reimbursementId=" + id + "&v=" + version;
+
+                $("#AttachmentInfo")
+                    .removeClass("text-muted text-warning text-danger")
+                    .addClass("text-success")
+                    .html(`<a href="${viewUrl}" target="_blank" class="fw-semibold">${fileName}</a> <span class="text-muted">(Uploaded: ${uploadedAt})</span>`);
+                return;
+            }
+
+            SetAttachmentInfoText("No approval form uploaded.", "text-muted");
+        }
+
+        function LoadAttachmentInfo() {
+            var id = GetReimbursementId();
+
+            if (!id) {
+                currentUploadedAttachment = null;
+                RenderAttachmentInfo();
+                return;
+            }
+
+            $.get("/MedicalReimbursement/ReimbursementRequest/GetAttachment", { reimbursementId: id })
+                .done(function (res) {
+                    currentUploadedAttachment = (res && (res.FileName || res.fileName)) ? res : null;
+                    RenderAttachmentInfo();
+                })
+                .fail(function () {
+                    currentUploadedAttachment = null;
+                    SetAttachmentInfoText("Failed to load attachment.", "text-danger");
+                });
+        }
+
+        $("#AttachmentFile").on("change", function () {
+            RenderAttachmentInfo();
+        });
+
+        function UploadAttachment() {
+            var id = GetReimbursementId();
+            if (!id) {
+                Message("Please save the reimbursement data before uploading an attachment.", "e").show();
+                return;
+            }
+
+            var fileInput = $("#AttachmentFile")[0];
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                Message("Please select a PDF file.", "e").show();
+                return;
+            }
+
+            if (fileInput.files.length > 1) {
+                Message("Only one attachment is allowed.", "e").show();
+                return;
+            }
+
+            var file = fileInput.files[0];
+            var fileName = file.name || "";
+            if (!fileName.toLowerCase().endsWith(".pdf")) {
+                Message("Attachment must be in PDF format.", "e").show();
+                return;
+            }
+
+            var token = GetAntiForgeryToken();
+            var formData = new FormData();
+            formData.append("reimbursementId", id);
+            formData.append("__RequestVerificationToken", token);
+            formData.append(fileName, file);
+
+            getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReimbursementRequest/UploadAttachment",
+                type: "post",
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+            .done(function (res) {
+                getLoadPanelInstance().hide();
+
+                if (res.Status === "Success") {
+                    $("#AttachmentFile").val("");
+                    Message("Attachment uploaded successfully.", "i").show();
+                    LoadAttachmentInfo();
+                } else {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    Message(message, "e").show();
+                }
+            })
+            .fail(function (xhr, status, error) {
+                getLoadPanelInstance().hide();
+                Message(error + ", " + xhr.responseText, "e").show();
+            });
+        }
+
+        function ChooseAttachmentFile() {
+            var $file =$("#AttachmentFile");
+            $file.val("");
+            $file.trigger("click");
+        }
+
+        function onCustomFileSelected(input) {
+            var files = input.files;
+            if (!files || files.length === 0) return;
+
+            for (var i = 0; i < files.length; i++) {
+                var newItem = files[i];
+                var exists = accumulatedFiles.some(function (f) { return f.name === newItem.name && f.size === newItem.size; });
+                if (!exists) {
+                    accumulatedFiles.push(newItem);
+                }
+            }
+            $(input).val("");
+
+            RenderFileListUI();
+        }
+
+        function onDetailFileChanged(e) {
+            var newFiles = e.value;
+            if (!newFiles || newFiles.length === 0) return;
+            newFiles.forEach(function (newItem) {
+                var exists = accumulatedFiles.some(function (f) { return f.name === newItem.name && f.size === newItem.size; });
+                if (!exists) {
+                    accumulatedFiles.push(newItem);
+                }
+            });
+            RenderFileListUI();
+        }
+
+        function RenderFileListUI() {
+            var popupContent = $(".dx-popup-content");
+            var previewContainer = popupContent.find("#PreviewContainer");
+            var fileList = popupContent.find("#FileList");
+    
+            fileList.empty(); 
+
+            if (accumulatedFiles && accumulatedFiles.length > 0) {
+                previewContainer.show();
+        
+                accumulatedFiles.forEach(function(currentFile, index) {
+                    var fileSizeKB = Math.round(currentFile.size / 1024);
+                    var listItem = $("<li class='list-group-item d-flex justify-content-between align-items-center p-2' style='font-size: 13px;'></li>");
+            
+                    var fileInfo = $("<span><i class='fa fa-file-alt text-primary me-2'></i> " + currentFile.name + " (" + fileSizeKB + " KB)</span>");
+                    var btnGroup = $("<div class='btn-group'></div>");
+                    var viewBtn = $("<button type='button' class='btn btn-sm btn-outline-info' title='Lihat File'><i class='fa fa-eye'></i></button>");
+                    viewBtn.on("click", function() {
+                        var fileURL = URL.createObjectURL(currentFile);
+                        $("#PopupPreviewFrame").attr("src", fileURL);
+                        $("#FilePreviewPopup").dxPopup("instance").show();
+                    });
+
+                    var deleteBtn = $("<button type='button' class='btn btn-sm btn-outline-danger' title='Hapus dari daftar'><i class='fa fa-trash'></i></button>");
+                    deleteBtn.on("click", function() {
+                        accumulatedFiles.splice(index, 1);
+                        RenderFileListUI();
+
+                        if (accumulatedFiles.length === 0) {
+                            previewContainer.hide();
+                            var uploader = popupContent.find("#DetailAttachmentFileDevEx").dxFileUploader("instance");
+                            if(uploader) uploader.reset();
+                        }
+                    });
+
+                    btnGroup.append(viewBtn).append(deleteBtn);
+                    listItem.append(fileInfo).append(btnGroup);
+                    fileList.append(listItem);
+                });
+            } else {
+                previewContainer.hide();
+            }
+        }
+        
+    </script>
+}

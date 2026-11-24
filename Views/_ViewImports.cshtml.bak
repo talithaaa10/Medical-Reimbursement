@@ -1,0 +1,3 @@
+﻿@using Administration.Module.
+@using Administration.Module.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

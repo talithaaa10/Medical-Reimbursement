@@ -1,0 +1,1323 @@
+@using MedicalReimbursement.Resources
+
+@{
+
+    ViewData["Title"] = "User";
+
+}
+
+<div id="title" class="grid-title">
+
+    <div class="title-text">
+
+        @ViewData["Title"]
+
+    </div>
+
+</div>
+
+<input type="hidden" id="hiddenId" />
+
+<input type="hidden" id="hiddenName" />
+
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix">
+
+    <div class="tool-group">
+
+        <button type="button" class="btn btn-success mx-1" data-toggle="tooltip" title="Add New" onclick="Add()">
+
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+
+        </button>
+
+        <button type="button" id="btnUpdate" class="btn btn-warning  mx-1" onclick="Update()" data-toggle="tooltip" title="Detail">
+
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+
+        </button>
+
+        <a class="btn btn-danger  mx-1" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+
+        </a>
+
+        <a class="btn btn-info  mx-1" href="javascript:Signature()" data-toggle="tooltip" title="Signature">
+
+            <span class="button-inner text-white">
+
+                <i class="fa fa-file-signature text-white"></i> Signature
+
+            </span>
+
+        </a>
+
+    </div>
+
+    <div class="clear">
+
+    </div>
+
+    <div class="quick-filters-bar s-Serenity-QuickFilterBar s-QuickFilterBar clear">
+
+        <div class="col-md-7">
+
+            <div class="quick-filter-item mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1">
+
+                <button type="button" class="btn btn-info" onclick="Search()">Search</button>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-5  mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1" style="text-align:end">
+
+            <button type="button" class="btn btn-info" onclick="ShowHide()"><i class="fa fa-eye"></i></button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-12">
+
+        @(
+
+            Html.DevExtreme().DataGrid<UserResource>()
+
+            .ID("gridContainer")
+
+            .FilterRow(filterRow => filterRow
+
+            .Visible(true)
+
+            .ApplyFilter(GridApplyFilterMode.Auto)
+            )
+            .RowAlternationEnabled(true)
+            .ShowRowLines(true)
+            .HeaderFilter(headerFilter => headerFilter.Visible(true))
+            .Paging(paging => paging.PageSize(20))
+            .Pager(pager =>
+            {
+                pager.Visible(true);
+                pager.DisplayMode(GridPagerDisplayMode.Compact);
+                pager.ShowPageSizeSelector(true);
+                pager.AllowedPageSizes(new JS("[20, 50,100, 'all']"));
+                pager.ShowInfo(true);
+                pager.ShowNavigationButtons(true);
+            })
+            .RemoteOperations(true)
+
+            .FocusedRowEnabled(true)
+
+            .Selection(s => s.Mode(SelectionMode.Single))
+
+            .ColumnAutoWidth(true)
+
+            .ShowBorders(true)
+
+            .WordWrapEnabled(false)
+
+            @* .OnSelectionChanged(@<text>
+
+            function(e) {
+
+            e.component.collapseAll(-1);
+
+            e.component.expandRow(e.currentSelectedRowKeys[0]);
+
+            }
+
+        </text>)
+
+            .OnContentReady(@<text>
+
+            function(e) {
+
+            if (!e.component.getSelectedRowKeys().length)
+
+            e.component.selectRowsByIndexes(0);
+
+            e.component.option("scrolling.showScrollbar", "always");
+
+            }
+
+        </text>) *@
+
+                .Columns(columns =>
+
+                {
+
+                    columns.AddFor(m => m.Id).Visible(false);
+
+                    columns.AddFor(m => m.UserName).SortOrder(SortOrder.Asc);
+
+                    columns.AddFor(m => m.Name);
+
+                    columns.AddFor(m => m.Division);
+
+                    columns.AddFor(m => m.Role);
+
+                    columns.AddFor(m => m.IsAdministrator);
+
+                    columns.AddFor(m => m.Position);
+
+                    columns.AddFor(m => m.EmailAddress);
+
+                    columns.AddFor(m => m.IsAdUser);
+
+                    columns.AddFor(m => m.AllPlant).Caption("Show All Plant");
+
+                    columns.AddFor(m => m.SapUser);
+
+                    columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+
+                    columns.AddFor(m => m.CreatedBy).Visible(false);
+
+                    columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+
+                    columns.AddFor(m => m.UpdatedBy).Visible(false);
+
+                })
+
+
+            )
+
+    </div>
+
+</div>
+
+<partial name="_Signature"></partial>
+
+@(Html.DevExtreme().Popup()
+
+    .ID("popup-edit")
+
+    .MaxWidth(500)
+
+    .MaxHeight(500)
+
+    .ShowTitle(true)
+
+    .DragEnabled(true)
+
+    .HideOnOutsideClick(false)
+
+    .ShowCloseButton(true)
+
+)
+
+@using (Html.DevExtreme().NamedTemplate("template"))
+
+{
+
+    <div class="col-12 mt-n2 px-md-3" style="text-align:end;">
+
+        <button type="button" id="btnSave" style="@ViewBag.BtnSave" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+
+            <span class="button-inner"><i class="fa fa-save text-white"></i> Save</span>
+
+        </button>
+
+    </div>
+
+    <form id="formEdit" class="form mx-3 my-3">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="Id" id="Id" />
+
+        <div class="form-group row">
+
+            <label class="col-md-4  mt-1">User Name</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().TextBox()
+
+                    .ID("UserName")
+
+                    .Name("UserName")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">User Description</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().TextBox()
+
+                    .ID("Name")
+
+                    .Name("Name")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row    mt-2">
+
+            <label class="col-md-4  mt-1">AD User</label>
+
+            <div class="col-md-2">
+
+                @(Html.DevExtreme().CheckBox()
+
+                    .ID("IsAdUser")
+
+                    .Name("IsAdUser")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">Password</label>
+
+            <div class="col-md-8">
+
+                <div class="input-group">
+
+                    @(Html.DevExtreme().TextBox()
+
+                        .ID("Password")
+
+                        .Name("Password")
+
+                        .Mode(TextBoxMode.Password)
+
+                        )
+
+                    <div class="input-group-append">
+
+                        <a class="input-group-text btn btn-info" href="javascript:switchPassword()"><i class="fa fa-eye"></i></a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">Division</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().SelectBox()
+
+                    .ID("Division")
+
+                    .Name("Division")
+
+                    .DataSource(d => d.Mvc().Area("Administration").Controller("Config").LoadAction("GetDivisionList").LoadMode(DataSourceLoadMode.Raw).Key("Value"))
+
+                    .DisplayExpr("Value")
+
+                    .ValueExpr("Value")
+
+                    .SearchEnabled(true)
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">Position</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().TextBox()
+
+                    .ID("Position")
+
+                    .Name("Position")                    
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">Role</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().SelectBox()
+
+                    .ID("RoleId")
+
+                    .Name("RoleId")
+
+                    .DataSource(d => d
+
+                    .Mvc()
+
+                    .Area("MedicalReimbursement").Controller("Role")
+
+                    .LoadAction("LookupRole")
+
+                    .LoadMode(DataSourceLoadMode.Raw)
+
+                    .Key("Id")
+
+                    )
+
+                    .DataSourceOptions(op => op.Paginate(true).PageSize(10).Sort("Role"))
+
+                    .DisplayExpr("Role")
+
+                    .ValueExpr("Id")
+
+                    .SearchEnabled(true)
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">Email Address</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().TextBox()
+
+                    .ID("EmailAddress")
+
+                    .Name("EmailAddress")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row    mt-2">
+
+            <label class="col-md-4  mt-1">Show All Plant</label>
+
+            <div class="col-md-2">
+
+                @(Html.DevExtreme().CheckBox()
+
+                    .ID("AllPlant")
+
+                    .Name("AllPlant")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row    mt-2">
+
+            <label class="col-md-4  mt-1">SAP User</label>
+
+            <div class="col-md-8">
+
+                @(Html.DevExtreme().TextBox()
+
+                    .ID("SapUser")
+
+                    .Name("SapUser")
+
+                    )
+
+            </div>
+
+        </div>
+
+        <div class="form-group row  mt-2">
+
+            <label class="col-md-4  mt-1">SAP Password</label>
+
+            <div class="col-md-8">
+
+                <div class="input-group">
+
+                    @(Html.DevExtreme().TextBox()
+
+                        .ID("SapPassword")
+
+                        .Name("SapPassword")
+
+                        .Mode(TextBoxMode.Password)
+
+                        )
+
+                    <div class="input-group-append">
+
+                        <a class="input-group-text btn btn-info" href="javascript:switchSapPassword()"><i class="fa fa-eye"></i></a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+}
+
+@using (Html.DevExtreme().NamedTemplate("ContainerUserPlantTemplate"))
+
+{
+
+    @(Html.DevExtreme().Form()
+
+        .ElementAttr("class", "form-container")
+
+        .FormData(new JS("tabExtras"))
+
+        .LabelLocation(FormLabelLocation.Top)
+
+        .Items(items =>
+
+        {
+
+            items.AddSimple()
+
+                .Template(new TemplateName("gridUserPlantTemplate"));
+
+        })
+
+    )
+
+}
+
+@using (Html.DevExtreme().NamedTemplate("gridUserPlantTemplate"))
+
+{
+
+   @*  @(
+
+        Html.DevExtreme().DataGrid<UserPlantResource>()
+
+                .ID("gridUserPlant")
+
+                .Editing(editing =>
+
+                {
+
+                    editing.Mode(GridEditMode.Row);
+
+                    editing.AllowUpdating(true);
+
+                    editing.AllowAdding(true);
+
+                    editing.AllowDeleting(true);
+
+                    editing.ConfirmDelete(false);
+
+                    editing.UseIcons(true);
+
+                })
+
+                .DataSource(d => d.Mvc()
+
+                .Controller("User")
+
+                .LoadAction("GetUserPlant")
+
+                    .LoadParams(new { UserId = new JS("function() { return component.option('formData').userId }") })
+
+                .InsertAction("CreateUserPlant")
+
+                .UpdateAction("UpdateUserPlant")
+
+                .DeleteAction("DeleteUserPlant")
+
+                .Key("Id"))
+
+                .Width("100%")
+
+                .RowAlternationEnabled(true)
+
+                .ShowRowLines(true)
+
+                .FocusedRowEnabled(true)
+
+                .Selection(s => s.Mode(SelectionMode.Single))
+
+                .ColumnAutoWidth(true)
+
+                .ShowBorders(true)
+
+                .WordWrapEnabled(true)
+
+                .Toolbar(toolbar =>
+
+                {
+
+                    toolbar.Items(i =>
+
+                    {
+
+                        i.Add().Location(ToolbarItemLocation.Before).Name(DataGridToolbarItem.AddRowButton).ShowText(ToolbarItemShowTextMode.Always).CssClass("success");
+
+                    });
+
+                })
+
+    .Columns(columns =>
+
+    {
+
+        columns.Add()
+
+        .Type(GridCommandColumnType.Buttons)
+
+        .Width(110)
+
+        .Buttons(b =>
+
+        {
+
+            b.Add().Name(GridColumnButtonName.Edit).Icon("fas fa-edit");
+
+            b.Add().Name(GridColumnButtonName.Delete).Icon("fas fa-trash").CssClass("danger");
+
+        });
+
+        columns.AddFor(m => m.PlantId).Caption("Plant")
+
+                            .Width(250)
+
+                            .Lookup(lookup => lookup
+
+            .DataSource(d => d.Mvc().Controller("CommonMaster").LoadAction("DataLookup").LoadParams(new { MasterType = "Plant" }).Key("Id"))
+
+                            .DisplayExpr("Value")
+
+        .ValueExpr("Id")
+
+        );
+
+        })
+
+        .OnInitNewRow(string.Format("function(e) {{ onInitNewRow(e, {0}); }}", new JS("component.option('formData').userId")))
+
+        .OnRowRemoving("onRowRemoving")
+
+    ) *@
+
+}
+
+@section scripts
+
+{
+
+    <script>
+
+        var colStatus = false;
+
+        $(document).ready(function () {
+
+            let gridName = "gridContainer";
+
+            //let correction = $("#title").height() + $("#toolbar").height();
+
+            var correction = 220;
+
+            window.onresize = function () {
+
+                UpdateHeight(correction, gridName);
+
+            };
+
+            UpdateHeight(correction, gridName);
+
+            Search();
+
+        });
+
+        function Search() {
+
+            var myStore = DevExpress.data.AspNet.createStore({
+
+                key: "Id",
+
+                loadUrl: "/MedicalReimbursement/User/GetList",
+
+            });
+
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+
+        }
+
+        function ShowHide() {
+
+            if (colStatus == false) {
+
+                colStatus = true;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+
+            } else {
+
+                colStatus = false;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+
+            }
+
+        }
+
+        var EditMode = "";
+
+        function onValueChange(e) {
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            e.component.getDataSource().store().byKey(e.value).then((dataByKey) => {
+
+                let row = dataByKey;
+
+                let currentChanges = dataGrid.option('editing.changes')
+
+                let newChanges = {
+
+                    ...currentChanges,
+
+                    ...row
+
+                }
+
+                $("#gridContainer").dxDataGrid("instance").option('editing.changes', newChanges);
+
+                //dataGrid.option('dataSource',newChanges);
+
+                //let newChanges = {
+
+                //    []
+
+                //}
+
+                //alert('test');
+
+            });
+
+        }
+
+        function onOptionChanged(e) {
+
+            if (e.name === 'editing') {
+
+                const editRowKey = e.component.option('editing.editRowKey');
+
+                let changes = e.component.option('editing.changes');
+
+                $('#editRowKey').text(editRowKey === null ? 'null' : editRowKey);
+
+                changes = changes.map((change) => ({
+
+                    type: change.type,
+
+                    key: change.type !== 'insert' ? change.key : undefined,
+
+                    data: change.data,
+
+                }));
+
+            }
+
+        }
+
+        function onSelectionChanged(selectionChangedArgs, component) {
+
+            var setValue = component.option('setValue');
+
+            //var setCode=componen.option('setCode');
+
+            var selectedRowKey = selectionChangedArgs.selectedRowKeys[0];
+
+            // alert(selectionChangedArgs.selectedRowsData[0].PlantCode);
+
+            //component.option('formData').SupplierCode="01";
+
+            //selectionChangedArgs.data.SupplierCode = selectionChangedArgs.selectedRowsData[0].SupplierCode;
+
+            component.option('value', selectedRowKey);
+
+            setValue(selectedRowKey);
+
+            //component.option('value', selectionChangedArgs.selectedRowsData[0].PlantCode);
+
+            //setCode(selectionChangedArgs.selectedRowsData[0].PlantCode);
+
+            if (selectionChangedArgs.selectedRowKeys.length > 0) {
+
+                component.close();
+
+            }
+
+        }
+
+        function onInitNewRow(e, userId) {
+
+            e.data.UserId = userId;
+
+        }
+
+        function onRowRemoving(e) {
+
+            var dxDialogPromise = ConfirmDelete();
+
+            e.cancel = $.Deferred(function (deferred) {
+
+                dxDialogPromise.show().done(function (result) {
+
+                    deferred.resolve(!result);
+
+                });
+
+            }).promise();
+
+        }
+
+        function switchPassword() {
+
+            var pwd = $("#Password").dxTextBox('instance').option();
+
+            if (pwd.mode == 'password') {
+
+                $("#Password").dxTextBox('instance').option('mode', 'text');
+
+            } else {
+
+                $("#Password").dxTextBox('instance').option('mode', 'password');
+
+            }
+
+        }
+
+        function switchSapPassword() {
+
+            var pwd = $("#SapPassword").dxTextBox('instance').option();
+
+            if (pwd.mode == 'password') {
+
+                $("#SapPassword").dxTextBox('instance').option('mode', 'text');
+
+            } else {
+
+                $("#SapPassword").dxTextBox('instance').option('mode', 'password');
+
+            }
+
+        }
+
+        function GetUser() {
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            return data.Id;
+
+        }
+
+        function Cancel() {
+
+            const popup = $("#popup-edit").dxPopup("instance");
+
+            popup.hide();
+
+        }
+
+        function Add() {
+
+            var d = new Date();
+
+            const popup = $("#popup-edit").dxPopup("instance");
+
+            popup.option({
+
+                title: "Add User",
+
+                contentTemplate: $("#template"),
+
+            });
+
+            EditMode = 'Create';
+
+            popup.show();
+
+            $('#UserName').dxTextBox('instance').option('value', '');
+
+            $('#Password').dxTextBox('instance').option('value', '');
+
+            $('#Name').dxTextBox('instance').option('value', '');
+
+            $('#Position').dxTextBox('instance').option('value', '');
+
+            $('#RoleId').dxSelectBox('instance').option('value', null);
+
+            $('#Division').dxSelectBox('instance').option('value', null);
+
+            $('#EmailAddress').dxTextBox('instance').option('value', '');
+
+            $('#AllPlant').dxCheckBox('instance').option('value', '');
+
+            $('#IsAdUser').dxCheckBox('instance').option('value', '');
+
+            $('#SapUser').dxTextBox('instance').option('value', '');
+
+            $('#SapPassword').dxTextBox('instance').option('value', '');
+
+        }
+
+        function Update() {
+
+            var d = new Date();
+
+            const popup = $("#popup-edit").dxPopup("instance");
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+
+                DevExpress.ui.notify({
+
+                    message: "Please select data to update",
+
+                    position: {
+
+                        my: "center top",
+
+                        at: "center top"
+
+                    }
+
+                }, "error", 3000);
+
+            }
+
+            else {
+
+                popup.option({
+
+                    title: "Update User",
+
+                    contentTemplate: $("#template"),
+
+                });
+
+                EditMode = 'Update';
+
+                popup.show();
+
+                var Id = data.Id;
+
+                $.ajax({
+
+                    url: "/MedicalReimbursement/User/GetForEdit",
+
+                    type: "GET",
+
+                    contentType: "application/json;charset=UTF-8",
+
+                    dataType: "json",
+
+                    data: { Id: Id },
+
+                    success: function (data) {
+
+                        if (data != "") {
+
+                            $("#Id").val(data.Id);
+
+                            $('#UserName').dxTextBox('instance').option('value', data.UserName);
+
+                            $('#Password').dxTextBox('instance').option('value', data.Password);
+
+                            $('#Name').dxTextBox('instance').option('value', data.Name);
+
+                            $('#Position').dxTextBox('instance').option('value', data.Position);
+
+                            $('#RoleId').dxSelectBox('instance').option('value', data.RoleId);
+
+                            $('#Division').dxSelectBox('instance').option('value', data.Division);
+
+                            $('#EmailAddress').dxTextBox('instance').option('value', data.EmailAddress);
+
+                            $('#AllPlant').dxCheckBox('instance').option('value', data.AllPlant);
+
+                            $('#IsAdUser').dxCheckBox('instance').option('value', data.IsAdUser);
+
+                            $('#SapUser').dxTextBox('instance').option('value', data.SapUser);
+
+                            $('#SapPassword').dxTextBox('instance').option('value', data.SapPassword);
+
+                        }
+
+                        else {
+
+                            window.alert(' error : ' + data.message);
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        }
+
+        function SaveData() {
+
+            $("#buttonSave").prop("disabled", true);
+
+            var formData = new FormData();
+
+            var form = $("#formEdit");
+
+            $.each(form.serializeArray(), function (key, input) {
+
+                formData.append(input.name, input.value);
+
+            });
+
+            $.ajax({
+
+                url: "/MedicalReimbursement/User/" + EditMode,
+
+                type: 'post',
+
+                data: formData,
+
+                contentType: false,
+
+                processData: false
+
+            })
+
+                .done(function () {
+
+                    DevExpress.ui.notify({
+
+                        message: "Data saved successfully.",
+
+                        position: {
+
+                            my: "center top",
+
+                            at: "center top"
+
+                        }
+
+                    }, "success", 3000);
+
+                    $("#popup-edit").dxPopup("instance").hide();
+
+                    var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+                    dataGrid.refresh();
+
+                })
+
+                .fail(function (xhr, status, error) {
+
+                    DevExpress.ui.notify({
+
+                        message: xhr.responseText,
+
+                        position: {
+
+                            my: "center top",
+
+                            at: "center top"
+
+                        }
+
+                    }, "error", 3000);
+
+                });
+
+        }
+
+        function Delete() {
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+
+                DevExpress.ui.notify({
+
+                    message: "Please select data to delete",
+
+                    position: {
+
+                        my: "center top",
+
+                        at: "center top"
+
+                    }
+
+                }, "error", 3000);
+
+            }
+
+            var id = data.Id;
+
+            var remarks = data.PartNo;
+
+            var result = ConfirmDelete();
+
+            result.show().done(function (dialogResult) {
+
+                if (dialogResult) {
+
+                    $.post("/MedicalReimbursement/User/Delete", { id: id })
+
+                        .done(function () {
+
+                            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+                            dataGrid.refresh();
+
+                        })
+
+                        .fail(function (xhr, status, error) {
+
+                            console.log(xhr);
+
+                            $.MessageBox({
+
+                                title: "Error",
+
+                                message: xhr.responseText
+
+                            });
+
+                        });
+
+                }
+
+            });
+
+        }
+
+        function GetUserId() {
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            return data.Id;
+
+        }
+
+        var Id;
+
+        function Signature() {
+
+            const popup = $("#popup-signature").dxPopup("instance");
+
+            const dataGrid = $("#gridContainer").dxDataGrid("instance");
+
+            const selectedRowsData = dataGrid.getSelectedRowsData();
+
+            if (selectedRowsData.length === 0) {
+
+                console.error("No rows selected in the grid.");
+
+                return;
+
+            }
+
+            const data = selectedRowsData[0];
+
+            popup.option({
+
+                title: "Signature for User ( " + data.Name + " )",
+
+                contentTemplate: $("#template-signature"),                           
+
+            });
+
+            popup.show();
+
+            Id=data.Id;
+
+            loadImageFromServer("/get-image?fileName="+data.Signature);
+
+        }
+
+        function setFileName(){
+
+            var input = document.getElementById('file');
+
+            var fileName = input.files[0] ? input.files[0].name : 'No file chosen';
+
+            document.getElementById('file-name').textContent = fileName;
+
+            const fileInput = document.getElementById('file');
+
+            const imagePreview = document.getElementById('imagePreview');            
+
+            const file = fileInput.files[0];
+
+            if (file) {
+
+              const reader = new FileReader();
+
+              reader.onload = function (e) {
+
+                imagePreview.innerHTML = `<img src="${e.target.result}" alt="Image Preview" class="img-fluid" style="max-height: 150px;">`;
+
+              };
+
+              reader.readAsDataURL(file);
+
+            } else {
+
+              imagePreview.innerHTML = '';
+
+            }
+
+        }
+
+        function saveSignature(){
+
+            getLoadPanelInstance().show();
+
+            $("#file").prop("disabled", true);
+
+            var formData = new FormData();
+
+            var files = $('#file')[0].files[0];
+
+            formData.append('file', files);
+
+            formData.append('Id', Id);
+
+            $.ajax({
+
+                url: '@Url.Action("UploadSignature")',
+
+                type: 'post',
+
+                data: formData,
+
+                contentType: false,
+
+                processData: false,
+
+                success: function (res) {                   
+
+                    getLoadPanelInstance().hide();
+
+                    if (res.Status == "Success") {
+
+                        $("#popup-signature").dxPopup("instance").hide();
+
+                        message = "Signature saved";
+
+                        Message(message, "i").show();
+
+                    } else {
+
+                        var message = "";
+
+                        var no = 1;
+
+                        for (var key in res.Messages) {
+
+                            message += no + ". " + res.Messages[key] + "<br/>";
+
+                            no++;
+
+                        }
+
+                        Message(message, "e").show();
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        function loadImageFromServer(imageUrl) {               
+
+                imagePreview.innerHTML = `<img src="${imageUrl}" alt="Image Preview" class="img-fluid" style="max-height: 150px;">`;
+
+                originalImage = imageUrl;
+
+                fetch(imageUrl)
+
+                    .then(response => response.blob())
+
+                    .then(blob => {
+
+                        const reader = new FileReader();
+
+                        reader.onloadend = function () {
+
+                            imageBase64 = reader.result;
+
+                        };
+
+                        reader.readAsDataURL(blob);
+
+                    });
+
+            }
+
+    </script>
+
+}

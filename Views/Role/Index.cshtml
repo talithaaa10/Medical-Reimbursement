@@ -1,0 +1,462 @@
+@using MedicalReimbursement.Resources
+@{
+    ViewData["Title"] = "Role";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix">
+    <div class="tool-group">
+
+        <button type="button" class="btn btn-success mx-1" data-toggle="tooltip" title="Add New" onclick="Add()">
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+        </button>
+        <button type="button"  class="btn btn-warning mx-1" onclick="Update()" data-toggle="tooltip" title="Detail">
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+        </button>
+        <a  class="btn btn-danger mx-1" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+        </a>
+        <a class="btn btn-success mx-1" href="javascript:Authorization()" data-toggle="tooltip" title="Authorization">
+            <i class="fa fa-bars"> </i>
+            Authorization
+        </a>
+    </div>
+    <div class="clear">
+    </div>
+    <div class="quick-filters-bar s-Serenity-QuickFilterBar s-QuickFilterBar clear">
+        <div class="col-md-7">
+
+            <div class="quick-filter-item mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1">
+                <button type="button" class="btn btn-info" onclick="Search()">Search</button>
+            </div>
+        </div>
+        <div class="col-md-5  mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1" style="text-align:end">
+            <button type="button" class="btn btn-info" onclick="ShowHide()"><i class="fa fa-eye"></i></button>
+        </div>
+        <input type="hidden" id="parent" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @(Html.DevExtreme().DataGrid<RoleResource>()
+            .ID("gridContainer")
+            @* .DataSource(ds => ds.Mvc()
+        .Controller("Role")
+        .LoadAction("GetList")
+        .Key("Id")
+        ) *@
+            .Sorting(sorting => sorting.Mode(GridSortingMode.Multiple))
+            .FilterRow(filterRow => filterRow
+            .Visible(true)
+            .ApplyFilter(GridApplyFilterMode.Auto)
+            )
+            .RowAlternationEnabled(true)
+            .ShowRowLines(true)
+            .HeaderFilter(headerFilter => headerFilter.Visible(true))
+            .Paging(paging => paging.PageSize(20))
+            .Pager(pager =>
+            {
+                pager.Visible(true);
+                pager.DisplayMode(GridPagerDisplayMode.Compact);
+                pager.ShowPageSizeSelector(true);
+                pager.AllowedPageSizes(new JS("[20, 50,100, 'all']"));
+                pager.ShowInfo(true);
+                pager.ShowNavigationButtons(true);
+            })
+            .RemoteOperations(true)
+            @* .Height(435) *@
+            .FocusedRowEnabled(true)
+            .Selection(s => s.Mode(SelectionMode.Single))
+            .ColumnAutoWidth(true)
+            .ShowBorders(true)
+
+            .Columns(columns =>
+            {
+                columns.AddFor(m => m.Id).Visible(false);
+                columns.AddFor(m => m.Name).SortOrder(SortOrder.Asc);
+                columns.AddFor(m => m.SuperUser).Caption("Administrator");
+                columns.AddFor(m => m.IsHelpdesk).Caption("Helpdesk");
+                columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                columns.AddFor(m => m.CreatedBy).Visible(false);
+                columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+                columns.AddFor(m => m.UpdatedBy).Visible(false);
+            })
+            )
+    </div>
+</div>
+
+@(Html.DevExtreme().Popup()
+        .ID("popup-edit")
+        .MaxWidth(500)
+        .MaxHeight(220)
+        @*.MinWidth(250)
+
+    .MinHeight(220)
+    *@
+        .ShowTitle(true)
+        .DragEnabled(true)
+        .HideOnOutsideClick(false)
+        .ShowCloseButton(true)
+        )
+@(Html.DevExtreme().Popup()
+        .ID("popup-auth")
+        @*.Width(600)
+    .MinWidth(200)
+    .MaxWidth(600)
+    .MinHeight(500)
+    .MaxHeight(500)*@
+        .ShowTitle(true)
+        .DragEnabled(true)
+        .HideOnOutsideClick(false)
+        .ShowCloseButton(true)
+        )
+@using (Html.DevExtreme().NamedTemplate("template-role"))
+{
+    <div class="col-12 mt-n2 px-md-3" style="text-align:end;">
+
+        <button type="button" id="btnSave" style="@ViewBag.BtnSave" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="saveData()">
+            <span class="button-inner"><i class="fa fa-save text-white"></i> Save</span>
+        </button>
+    </div>
+    <form id="formEdit" class="form mx-3 my-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" id="Id" />
+        <div class="form-group row">
+            <label class="col-md-3  mt-1">Role Name</label>
+            <div class="col-md-9">
+                @(Html.DevExtreme().TextBox()
+                    .ID("Name")
+                    .Name("Name")
+                    )
+            </div>
+        </div>
+        <div class="form-group row   mt-n3">
+            <label class="col-md-3  mt-1">Administrator</label>
+            <div class="col-md-3">
+                @(Html.DevExtreme().CheckBox()
+                    .ID("SuperUser")
+                    .Name("SuperUser")
+                    )
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3  mt-1">Helpdesk</label>
+            <div class="col-md-3">
+                @(Html.DevExtreme().CheckBox()
+                    .ID("IsHelpdesk")
+                    .Name("IsHelpdesk")
+                    )
+            </div>
+        </div>
+
+
+    </form>
+
+
+}
+
+@using (Html.DevExtreme().NamedTemplate("template-role-detail"))
+{
+
+    <div class="col-md-12 mt-2">
+        @(
+            Html.DevExtreme().TreeList<RoleDetailResource>()
+            .ID("menu")
+            .DataSource(ds => ds.Mvc()
+            .Area("MedicalReimbursement").Controller("Role")
+            .LoadAction("GetRoleDetail")
+            .LoadParams(new { RoleId = new JS("GetRole") })
+            .UpdateAction("UpdateAuthorization")
+            .Key("Id")
+            )
+            .KeyExpr("Id")
+            .ParentIdExpr("ParentId")
+            .ExpandedRowKeys(new[] { 1 })
+            .SearchPanel(seachPanel => seachPanel
+            .Visible(false)
+            .Width(310)
+            )
+            .HeaderFilter(headerFilter => headerFilter.Visible(true))
+            .Selection(s => s
+            .Mode(SelectionMode.Single)
+            )
+            .ColumnChooser(cc => cc.Enabled(false))
+            .ColumnAutoWidth(true)
+            .WordWrapEnabled(true)
+            .ShowBorders(true)
+            .ShowRowLines(true)
+            .AutoExpandAll(true)
+            .Editing(editing => editing
+            .Mode(GridEditMode.Cell)
+            .AllowAdding(false)
+            .AllowUpdating(true)
+            .AllowDeleting(false)
+            )
+            .Columns(columns =>
+            {
+                columns.Add().DataField("MenuName").AllowEditing(false);
+                columns.Add().DataField("Type").AllowEditing(false);
+                columns.Add().DataField("MenuSeq").SortOrder(SortOrder.Asc).AllowEditing(false);
+                columns.Add().DataField("MenuAccess")
+                .MinWidth(120)
+                .Lookup(lookup => lookup
+                .DataSource(new[] {
+    "Authorized",
+    "Not Authorized",
+        })
+                );
+
+
+            })
+            .FocusedRowEnabled(true)
+            )
+    </div>
+
+
+}
+@section scripts
+{
+    <script>
+        var colStatus = false;
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 220;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+                //UpdateHeightTree();
+            };
+
+            UpdateHeight(correction, gridName);
+            Search();
+            //UpdateHeightTree();
+        });
+
+        function UpdateHeightTree() {
+            if (!isMobile.any) {
+                //$("#popup-auth").dxPopup("instance").option('height')
+                //$("#menu").dxTreeList("instance").option('height', 20);
+                $("#menu").dxTreeList("instance").option("height", (($(window).height()) - 220));
+            }
+
+        }
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+
+
+        }
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/Role/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+        }
+
+        var EditMode = "";
+        function onRowUpdating(e) {
+            const deferred = $.Deferred();
+            var formData = new FormData();
+            formData.append('MenuAccess', e.newData.MenuAccess);
+            formData.append('id', e.oldData.Id);
+            $.ajax({
+                url: "/MedicalReimbursement/Role/UpdateAuthorization",
+                dataType: "json",
+                method: "post",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (validationResult) {
+                    if (validationResult.errorText) {
+                        deferred.reject(validationResult.errorText);
+                    } else {
+                        deferred.resolve(false);
+                    }
+                },
+                error: function () {
+                    deferred.reject("Data Loading Error");
+                },
+                timeout: 5000
+            });
+        }
+
+        function GetRole() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+            return data.Id;
+        }
+        function Cancel() {
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.hide();
+        }
+        function Add() {
+            var d = new Date();
+
+            const popup = $("#popup-edit").dxPopup("instance");
+
+            popup.option({
+                title: "Add Role",
+                contentTemplate: $("#template-role"),
+            });
+
+            EditMode = 'Create';
+            popup.show();
+
+            $('#Name').dxTextBox('instance').option('value', '');
+            $('#SuperUser').dxCheckBox('instance').option('value', '');
+            $('#IsHelpdesk').dxCheckBox('instance').option('value', '');
+        }
+        function Update() {
+            var d = new Date();
+
+            const popup = $("#popup-edit").dxPopup("instance");
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+            if (data == null) {
+                Message("Please select the data", 'e').show();
+                return;
+            }
+            popup.option({
+                title: "Update Role",
+                contentTemplate: $("#template-role"),
+            });
+
+            EditMode = 'Update';
+            popup.show();
+            var Id = data.Id;
+
+            $.ajax({
+                url: "/MedicalReimbursement/Role/GetForEdit",
+                type: "GET",
+                contentType: "application/json;charset=UTF-8",
+                dataType: "json",
+                data: { Id: Id },
+                success: function (data) {
+                    if (data != "") {
+                        $("#Id").val(data.Id);
+                        $('#Name').dxTextBox('instance').option('value', data.Name);
+                        $('#SuperUser').dxCheckBox('instance').option('value', data.SuperUser);
+                        $('#IsHelpdesk').dxCheckBox('instance').option('value', data.IsHelpdesk);
+                    }
+                    else {
+                        Message(data.message, 'e').show();
+                    }
+                }
+            });
+
+
+        }
+        function saveData() {
+
+            $("#buttonSave").prop("disabled", true);
+
+            var formData = new FormData();
+            var form = $("#formEdit");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+
+            $.ajax({
+                url: "/MedicalReimbursement/Role/" + EditMode,
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+
+            })
+                .done(function () {
+                    $("#popup-edit").dxPopup("instance").hide();
+                    Search();
+                    message = "Data saved with success";
+                    Message(message, "i").show();
+
+                })
+                .fail(function (xhr, status, error) {
+                    message = error + ", " + xhr.responseText;
+                    Message(message, "i").show();
+                });
+        }
+        function Delete() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                Message("Please select data to delete", 'e').show();
+                return;
+            }
+            var id = data.Id;
+            var remarks = data.PartNo;
+            var result = ConfirmDelete();
+
+            //customDialog.show().done(function (dialogResult) {
+            //    DevExpress.ui.notify(dialogResult, "info", 1000);
+            //});
+
+            result.show().done(function (dialogResult) {
+                if (dialogResult) {
+                    $.post("/MedicalReimbursement/Role/Delete", { id: id })
+                        .done(function () {
+                            Search();
+                        })
+                        .fail(function (xhr, status, error) {
+                            console.log(xhr);
+                            Message(error + ", " + xhr.responseText, 'e').show();
+                            
+
+                        });
+                }
+            });
+
+
+
+        }
+
+        function Authorization() {
+            const popup = $("#popup-auth").dxPopup("instance");
+
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            popup.option({
+                title: "Authorization ( " + data.Name + " )",
+                contentTemplate: $("#template-role-detail"),
+            });
+            //console.log($("#popup-auth").dxPopup("instance").option('height'));
+
+
+            EditMode = 'Create';
+            popup.show();
+
+            var roleDetail = $("#menu").dxTreeList("getDataSource");
+            roleDetail.reload();
+        }
+    </script>
+}

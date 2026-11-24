@@ -1,0 +1,59 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam participantPadding 15
+
+mainframe **Upload Scan Form Reimbursement Request**
+
+actor "HRD Remuneration" as HR
+boundary "Halaman\nReceipt File" as ListUI
+boundary "Modal Upload\nReceipt File" as ModalUI
+control "Proses\nReceipt File" as Control
+entity "Database" as DB
+
+activate HR
+HR -> ListUI : Membuka menu Receipt File
+activate ListUI
+ListUI -> Control : Request list klaim siap verifikasi bukti fisik
+activate Control
+Control -> DB : Query data klaim approved
+activate DB
+DB --> Control : Return list data klaim
+deactivate DB
+Control --> ListUI : Menampilkan list pengajuan klaim
+deactivate Control
+
+HR -> ListUI : Scan QR code/barcode atau input No. Reimbursement
+ListUI -> Control : Filter pencarian data klaim
+activate Control
+Control -> DB : Query data sesuai No. Reimbursement
+activate DB
+DB --> Control : Return data pengajuan
+deactivate DB
+Control --> ListUI : Menampilkan baris data klaim terpilih
+deactivate Control
+
+HR -> ListUI : Klik tombol Upload Scan Form
+ListUI -> ModalUI : Menampilkan Pop-up Modal Upload Receipt
+activate ModalUI
+
+HR -> ModalUI : Unggah scan formulir tanda tangan basah & klik "Simpan"
+ModalUI -> Control : Simpan file scan receipt form
+activate Control
+Control -> DB : Simpan berkas digital & update status pengajuan
+activate DB
+DB --> Control : Return status tersimpan
+deactivate DB
+Control --> ModalUI : Upload berkas berhasil
+deactivate Control
+
+ModalUI --> ListUI : Tutup pop-up modal (Kembali ke list)
+deactivate ModalUI
+
+ListUI -> HR : Status dokumen berubah menjadi Terverifikasi Fisik
+deactivate ListUI
+deactivate HR
+@enduml

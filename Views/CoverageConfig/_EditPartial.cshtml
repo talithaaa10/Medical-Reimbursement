@@ -1,0 +1,86 @@
+@model MedicalReimbursement.Resources.CoverageConfigResource
+
+<div id="popup-edit">
+    @(Html.DevExtreme().Popup()
+        .ID("popup-edit")
+        .Visible(false)
+        .ShowTitle(true)
+        .DragEnabled(true)
+        .ResizeEnabled(true)
+        .Width("680")
+        .Height("400")
+        .ContentTemplate("template-edit")
+    )
+</div>
+
+@using (Html.DevExtreme().NamedTemplate("template-edit"))
+{
+    <div class="col-12 mt-n2 px-md-3" style="text-align: end;">
+        <button type="button" id="btnSave" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+            <span class="button-inner">
+                <i class="fa fa-save text-white"></i> Save
+            </span>
+        </button>
+    </div>
+    <div style="padding: 4px;">
+        <form id="formEdit">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="Id" name="Id" />
+            <div class="card border-0 shadow-none">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 mt-1">Max Children</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                                .ID("MaxChildren")
+                                .Name("MaxChildren")
+                                .Min(0)
+                                .ShowSpinButtons(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Allow Husband</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().CheckBox()
+                                .ID("AllowHusband")
+                                .Name("AllowHusband")
+                                .Value(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Allow Wife</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().CheckBox()
+                                .ID("AllowWife")
+                                .Name("AllowWife")
+                                .Value(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Allow Employee</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().CheckBox()
+                                .ID("AllowEmployee")
+                                .Name("AllowEmployee")
+                                .Value(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Is Active</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().CheckBox()
+                                .ID("IsActive")
+                                .Name("IsActive")
+                                .Value(true)
+                            )
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+}

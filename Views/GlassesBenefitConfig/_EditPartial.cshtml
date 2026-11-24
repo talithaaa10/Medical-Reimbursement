@@ -1,0 +1,90 @@
+@model MedicalReimbursement.Resources.GlassesBenefitConfigResource
+
+<div id="popup-edit">
+    @(Html.DevExtreme().Popup()
+        .ID("popup-edit")
+        .Visible(false)
+        .ShowTitle(true)
+        .DragEnabled(true)
+        .ResizeEnabled(true)
+        .Width("680")
+        .Height("500")
+        .ContentTemplate("template-edit")
+    )
+</div>
+
+@using (Html.DevExtreme().NamedTemplate("template-edit"))
+{
+    <div class="col-12 mt-n2 px-md-3" style="text-align: end;">
+        <button type="button" id="btnSave" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+            <span class="button-inner">
+                <i class="fa fa-save text-white"></i> Save
+            </span>
+        </button>
+    </div>
+    <div style="padding: 4px;">
+        <form id="formEdit">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="Id" name="Id" />
+            <div class="card border-0 shadow-none">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 mt-1">Frame Limit</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                                .ID("FrameLimit")
+                                .Name("FrameLimit")
+                                .Format("#,##0.##")
+                                .Min(0)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Frame Period (Years)</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                                .ID("FramePeriodYears")
+                                .Name("FramePeriodYears")
+                                .Min(1)
+                                .ShowSpinButtons(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Lens Limit</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                                .ID("LensLimit")
+                                .Name("LensLimit")
+                                .Format("#,##0.##")
+                                .Min(0)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Lens Period (Years)</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                                .ID("LensPeriodYears")
+                                .Name("LensPeriodYears")
+                                .Min(1)
+                                .ShowSpinButtons(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Is Active</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().CheckBox()
+                                .ID("IsActive")
+                                .Name("IsActive")
+                                .Value(true)
+                            )
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+    </form>
+</div>
+}

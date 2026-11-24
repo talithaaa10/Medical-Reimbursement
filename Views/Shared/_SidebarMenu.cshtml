@@ -1,0 +1,107 @@
+﻿@inject MedicalReimbursement.Services.RoleService roles
+@{
+    var userRoles=roles.GetUserRole(User);
+}
+@* Role.GetUserResource(User); *@
+@* @model IEnumerable<RoleDetailMenuResource>
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+@foreach (var menu in Model)
+{
+    if (menu.MenuController == currentController)
+    {
+        var _menu = menu.MenuController;
+    }
+    @if (menu.MenuAccess == "Authorized" || menu.SuperUser == true)
+    {
+        if (menu.Type == "Screen")
+        {
+            var isActive = currentController == menu.MenuController && currentAction == menu.MenuAction;
+            <li class="s-sidebar-item @(isActive ? "active" : "")">
+                <a class="s-sidebar-link" asp-controller="@menu.MenuController" asp-action="@menu.MenuAction">
+                    <i class="s-sidebar-icon @menu.MenuIcon"></i>
+                    <span class="s-sidebar-link-text">@menu.MenuName</span>
+                </a>
+            </li>
+        }
+        else if (menu.Type == "Menu")
+        {
+            var hasActiveChild = HasActiveChild(menu, currentController, currentAction);
+            var isExpanded = menu.MenuName == "Registration" || menu.MenuName == "Report" || hasActiveChild;
+
+            <li class="s-sidebar-item has-children">
+                <a class="s-sidebar-link @(hasActiveChild ? "active" : "")"
+                   href="#menu_@menu.Id"
+                   data-bs-toggle="collapse"
+                   aria-expanded="@(isExpanded ? "true" : "false")">
+                    <i class="s-sidebar-icon @menu.MenuIcon"></i>
+                    <span class="s-sidebar-link-text">@menu.MenuName</span>
+                    <em class="s-sidebar-menu-toggle fa fa-angle-right"></em>
+                </a>
+
+                <ul id="menu_@menu.Id"
+                    class="s-sidebar-submenu collapse @(isExpanded ? "show" : "")"
+                    data-bs-parent="#s-sidebar">
+
+                    @foreach (var child in menu.Children)
+                    {
+                        if (child.MenuName?.ToLower().Contains("separator") == true)
+                        {
+                            <li class="s-sidebar-item">
+                                <h6 class="s-sidebar-section-title">@child.MenuName.Replace("separator", "")</h6>
+                            </li>
+                        }
+                        else
+                        {
+                            @if (child.MenuAccess == "Authorized" || child.SuperUser == true)
+                            {
+                                if (child.Type == "Screen")
+                                {
+                                    var isActiveChild = currentController == child.MenuController && currentAction == child.MenuAction;
+                                    <li class="s-sidebar-item @(isActiveChild ? "active" : "")">
+                                        <a class="s-sidebar-link" asp-controller="@child.MenuController" asp-action="@child.MenuAction">
+                                            <i class="s-sidebar-icon @child.MenuIcon"></i>
+                                            <span class="s-sidebar-link-text">@child.MenuName</span>
+                                        </a>
+                                    </li>
+                                }
+                                else if (child.Type == "Menu")
+                                {
+                                    <!-- Rekursif -->
+                                    @await Html.PartialAsync("_SidebarMenu", new[] { child })
+                                }
+                            }
+                        }
+                    }
+                </ul>
+            </li>
+        }
+    }
+}
+
+@functions {
+    public static bool HasActiveChild(RoleDetailMenuResource menu, string currentController, string currentAction)
+    {
+        foreach (var child in menu.Children)
+        {
+            if (child.Type == "Screen" &&
+                child.MenuController == currentController &&
+                child.MenuAction == currentAction)
+            {
+                return true;
+            }
+
+            if (child.Type == "Menu" && HasActiveChild(child, currentController, currentAction))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+} *@

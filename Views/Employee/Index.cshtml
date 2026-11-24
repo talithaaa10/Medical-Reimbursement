@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Employee";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix" style="position: relative; min-height: 50px;">
+    <div class="tool-group" style="display: inline-block; margin: 0;">
+        <button type="button" class="btn btn-warning mx-1" onclick="Update()" data-toggle="tooltip" title="Detail"><span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span></button>
+        <a class="btn btn-info mx-1" href="javascript:DownloadExcel('gridContainer','EmployeeData.xlsx')" data-toggle="tooltip" title="Download">
+            <span class="button-inner text-white"><i class="fa fa-download text-white"></i> Download</span>
+        </a>
+    </div>
+    <div style="position: absolute; right: 0; top: 0;">
+        <button type="button" class="btn btn-info text-white" onclick="Search()">Reload Data</button>
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()" data-toggle="tooltip" title="Show/Hide Columns">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+</div>
+
+<div class="row"><div class="col-md-12"></div></div>
+<div class="row">
+    <div class="col-md-12">
+        @(
+                Html.DevExtreme().DataGrid<MedicalReimbursement.Resources.EmployeeResource>()
+                .ID("gridContainer")
+                .RemoteOperations(true)
+                .Sorting(sorting => sorting.Mode(DevExtreme.AspNet.Mvc.GridSortingMode.Multiple))
+                .FilterRow(filterRow => filterRow.Visible(true).ApplyFilter(DevExtreme.AspNet.Mvc.GridApplyFilterMode.Auto))
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(headerFilter => headerFilter.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager => { pager.Visible(true); pager.DisplayMode(DevExtreme.AspNet.Mvc.GridPagerDisplayMode.Compact); pager.ShowPageSizeSelector(true); pager.AllowedPageSizes(new JS("[20,50,100,'all']")); pager.ShowInfo(true); pager.ShowNavigationButtons(true); })
+                .Scrolling(s => s.ShowScrollbar(DevExtreme.AspNet.Mvc.ShowScrollbarMode.Always))
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(DevExtreme.AspNet.Mvc.SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(false)
+                .ShowBorders(true)
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.EmployeeNo).SortOrder(SortOrder.Asc);
+                    columns.AddFor(m => m.EmployeeName);
+                    columns.AddFor(m => m.OuCode);
+                    columns.AddFor(m => m.Grade);
+                    columns.AddFor(m => m.CostCenter);
+                    columns.AddFor(m => m.Directorate);
+                    columns.AddFor(m => m.Division);
+                    columns.AddFor(m => m.Department);
+                    columns.AddFor(m => m.Section);
+                    columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.CreatedBy).Visible(false);
+                    columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.UpdatedBy).Visible(false);
+                })
+                )
+    </div>
+</div>
+<partial name="_EditPartial" />
+
+@section scripts {
+    <script>
+        var EditMode = "";
+        var colStatus = false;
+        var uploadMessages = [];
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 130;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/Employee/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+        }
+
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+        }
+
+        function Update() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            var data = selectedRowsData[0];
+            if (data == null) { Message("Please select the data", 'e').show(); return; }
+            var id = data.Id;
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({ title: "Employee Detail", contentTemplate: $("#template-edit") });
+            popup.show();
+            $.ajax({
+                url: "/MedicalReimbursement/Employee/Get", type: "GET", dataType: "json", data: { Id: id }, success: function (data) {
+                    $("#Id").val(data.Id);
+                    $("#EmployeeNo").dxTextBox("instance").option('value', data.EmployeeNo);
+                    $("#EmployeeName").dxTextBox("instance").option('value', data.EmployeeName);
+                    $("#YearlyBudget").dxNumberBox("instance").option('value', data.YearlyBudget);
+                }
+            });
+        }
+
+        function SaveData() {
+            getLoadPanelInstance().show();
+
+            var formData = new FormData();
+            var form = $("#formEdit");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+
+
+            $.ajax({
+                type: "POST",
+                url: "/MedicalReimbursement/Employee/Update",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    getLoadPanelInstance().hide();
+                    if (result.Status == "Success") {
+                        Message("Data saved successfully", 'i').show();
+                        $("#popup-edit").dxPopup("instance").hide();
+                        Search();
+                    } else {
+                        let errorMsg = result.Messages.join('\n');
+                        Message(errorMsg, 'e').show();
+                    }
+                },
+                error: function (error) {
+                    getLoadPanelInstance().hide();
+                    Message("An error occurred while saving data", 'e').show();
+                    console.log(error);
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,426 @@
+@inject MedicalReimbursement.Services.RoleService roleService
+@{
+    ViewData["Title"] = "Reimbursement Request";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix d-flex flex-wrap justify-content-between align-items-center w-100 gap-2 p-2" style="position: relative; min-height: 50px;">
+
+    <div class="tool-group d-flex flex-wrap gap-1 m-0">
+        <a class="btn btn-success" href="@Url.Action("Create")" data-toggle="tooltip" title="Add New">
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+        </a>
+
+        <button type="button" class="btn btn-warning" onclick="Update()" data-toggle="tooltip" title="Detail">
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+        </button>
+
+        <a class="btn btn-danger" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+        </a>
+
+        <a class="btn btn-info" href="javascript:DownloadExcel('gridContainer','ReimbursementRequest.xlsx')" data-toggle="tooltip" title="Download">
+            <span class="button-inner text-white"><i class="fa fa-download text-white"></i> Download</span>
+        </a>
+        <button type="button" class="btn btn-info" data-toggle="tooltip" title="Upload" onclick="UploadFile()">
+            <span class="button-inner"><i class="fa fa-upload text-white"></i> Upload</span>
+        </button>
+    </div>
+
+    <div class="d-flex flex-wrap gap-1 m-0 ms-auto">
+        <button type="button" class="btn btn-info text-white" onclick="Search()">Reload Data</button>
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()" data-toggle="tooltip" title="Show/Hide Columns">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+        @(
+            Html.DevExtreme().DataGrid<ReimbursementResource>()
+                        .ID("gridContainer")
+                        .Sorting(sorting => sorting.Mode(GridSortingMode.Multiple))
+        .FilterRow(filterRow => filterRow
+            .Visible(true)
+            .ApplyFilter(GridApplyFilterMode.Auto)
+            )
+            .RowAlternationEnabled(true)
+            .ShowRowLines(true)
+            .HeaderFilter(headerFilter => headerFilter.Visible(true))
+            .Paging(paging => paging.PageSize(20))
+            .Pager(pager =>
+            {
+                pager.Visible(true);
+                pager.DisplayMode(GridPagerDisplayMode.Compact);
+                pager.ShowPageSizeSelector(true);
+                pager.AllowedPageSizes(new JS("[20, 50,100, 'all']"));
+                pager.ShowInfo(true);
+                pager.ShowNavigationButtons(true);
+            })
+            .Scrolling(s => s.ShowScrollbar(ShowScrollbarMode.Always))
+            .RemoteOperations(true)
+            .FocusedRowEnabled(true)
+            .Selection(s => s.Mode(SelectionMode.Single))
+            .ColumnAutoWidth(true)
+            .WordWrapEnabled(false)
+            .ShowBorders(true)
+            .OnCellPrepared("onCellPrepared")
+            .Columns(columns =>
+            {
+                columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.ReimbursementNo);
+                    columns.AddFor(m => m.InvoiceDate).Format("yyyy-MM-dd").Caption("Invoice Date").SortOrder(SortOrder.Desc);
+                columns.AddFor(m => m.EmployeeCode);
+                columns.AddFor(m => m.EmployeeName);
+                columns.AddFor(m => m.Division);
+                columns.AddFor(m => m.Department);
+                @* columns.AddFor(m => m.MedicalProvider); *@
+                columns.AddFor(m => m.Amount).Format("#,##0.00");
+                columns.AddFor(m => m.ApprovedAmount).Format("#,##0.00");
+                columns.AddFor(m => m.ReceiptFileDate).Format("yyyy-MM-dd").Caption("Date Receipt File");
+                columns.AddFor(m => m.DiagnoseDate).Format("yyyy-MM-dd").Caption("Date Diagnose Approve");
+                columns.AddFor(m => m.VerificationDate).Format("yyyy-MM-dd").Caption("Date Verification Approve");
+                columns.AddFor(m => m.VerificationStatus).Caption("Verification Status");
+                @*columns.AddFor(m => m.ApprovalStatus).Caption("Approval Status"); *@
+                columns.AddFor(m => m.DocStatus).Caption("Doc Status");
+                columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                columns.AddFor(m => m.CreatedBy).Visible(false);
+                columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                columns.AddFor(m => m.UpdatedBy).Visible(false);
+            })
+            )
+    </div>
+</div>
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-upload")
+    .MaxWidth(550)
+    .Height("auto")
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+    )
+
+@using (Html.DevExtreme().NamedTemplate("template-upload"))
+{
+    <div class="d-flex flex-column">
+        <div class="row mb-2">
+            <div class="col-md-12 form-group">
+                <label class="form-label font-weight-bold">Format Template Klinik / RS</label>
+                @(Html.DevExtreme().SelectBox()
+                    .ID("selectClinicType")
+                    .Placeholder("-- Pilih Template Klinik / RS --")
+                    .DisplayExpr("text")
+                    .ValueExpr("value")
+                    .DataSource(new[] {
+                        new { value = "MIRACLE", text = "RS Miracle" },
+                        new { value = "PUTRA_MEDIKA", text = "Klinik Putra Medika" }
+                    })
+                )
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <label for="file" class="custom-file-upload">
+                    <i class="fa fa-cloud-upload"></i> Choose File
+                </label>
+                <input type="file" id="file" accept=".xlsx,.xls" onchange="setFileName()" />
+                <span id="file-name" style="margin-left: 10px;">No file chosen</span>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12 d-flex justify-content-end gap-2">
+                @(Html.DevExtreme()
+                            .Button()
+                            .ID("buttonUpload")
+                            .Text("Upload")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Contained)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-upload")
+                            .OnClick("uploadFile")
+                            )
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+        var EditMode = "";
+
+        String.prototype.toProperCase = function () {
+            return this.replace(/\w\S*/g, function (txt) { return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase(); });
+        };
+
+        var colStatus = false;
+
+        var mode = "";
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 130;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+
+            CheckUnverifiedRequests();
+
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function onCellPrepared(e) {
+            if (e.rowType === "data" && e.column.dataField === "VerificationStatus") {
+                var value = e.value || "Pending";
+
+                if (value === "Approved");
+                else if (value === "Rejected");
+                else if (value === "Partially Approved");
+            }
+        }
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/ReimbursementRequest/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+        }
+
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+        }
+
+        function Add() {
+            EditMode = "Create";
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({
+                title: "Add Reimbursement Request",
+                contentTemplate: $("#template-edit"),
+            });
+
+            popup.show();
+
+            $("#Id").val("");
+            $("#ReimbursementNo").dxTextBox("instance").option('value', null);
+            $("#EmployeeCode").dxTextBox("instance").option('value', null);
+            $("#EmployeeName").dxTextBox("instance").option('value', null);
+            $("#EmployeeDivision").dxTextBox("instance").option('value', null);
+            $("#EmployeeDepartment").dxTextBox("instance").option('value', null);
+            $("#MedicalProviderId").dxTextBox("instance").option('value', null);
+            $("#Amount").dxNumberBox("instance").option('value', null);
+            $("#ApprovalStatus").dxNumberBox("instance").option('value', null);
+            $("#DocStatus").dxTextBox("instance").option('value', null);
+        }
+
+        function Update() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                Message("Please select the data", 'e').show();
+                return;
+            }
+            var id = data.Id;
+
+            window.location.href = "/MedicalReimbursement/ReimbursementRequest/Update?id=" + id;
+        }
+
+        function SaveData() {
+            getLoadPanelInstance().show();
+
+            var formData = new FormData();
+            var form = $("#formEdit");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReimbursementRequest/" + EditMode,
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+                .done(function (res) {
+                    getLoadPanelInstance().hide();
+                    if (res.Status == "Success") {
+                        $("#popup-edit").dxPopup("instance").hide();
+                        Search();
+                        message = "Data saved with success";
+                        Message(message, "i").show();
+                    } else {
+                        var message = "";
+                        var no = 1;
+                        for (var key in res.Messages) {
+                            message += no + ". " + res.Messages[key] + "<br/>";
+                            no++;
+                        }
+                        Message(message, "e").show();
+                    }
+                })
+                .fail(function (xhr, status, error) {
+                    getLoadPanelInstance().hide();
+                    Message(error + ", " + xhr.responseText, "e").show();
+                });
+        }
+
+        function Delete() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                Message("Please select data to delete", 'e').show();
+                return;
+            }
+            var id = data.Id;
+            var result = ConfirmDelete();
+            result.show().done(function (dialogResult) {
+                if (dialogResult) {
+                    $.post("/MedicalReimbursement/ReimbursementRequest/Delete", { id: id })
+                        .done(function (res) {
+                            if (res.Status == "Success") {
+                                message = "Data deleted with success";
+                                Message(message, "i").show();
+                            } else {
+                                var message = "";
+                                var no = 1;
+                                for (var key in res.Messages) {
+                                    message += no + ". " + res.Messages[key] + "<br/>";
+                                    no++;
+                                }
+                                Message(message, "e").show();
+                            }
+                            Search();
+                        })
+                        .fail(function (xhr, status, error) {
+                            console.log(xhr);
+                            Message(error + ", " + xhr.responseText, 'e').show();
+                        });
+                }
+            });
+        }
+
+        function UploadFile() {
+                var d = new Date();
+
+                const popup = $("#popup-upload").dxPopup("instance");
+
+                popup.option({
+                    title: "Upload Reimbursement Request",
+                    contentTemplate: $("#template-upload"),
+                });
+
+                popup.show();
+                if ($("#selectClinicType").length && $("#selectClinicType").dxSelectBox("instance")) {
+                    $("#selectClinicType").dxSelectBox("instance").option("value", null);
+                }
+                $('#file').val('');
+                $('#file-name').text('No file chosen');
+            }
+
+            function setFileName() {
+                var input = document.getElementById('file');
+                var fileName = input.files[0] ? input.files[0].name : 'No file chosen';
+                document.getElementById('file-name').textContent = fileName;
+            }
+
+            function uploadFile() {
+                var clinicType = "";
+                if ($("#selectClinicType").length && $("#selectClinicType").dxSelectBox("instance")) {
+                    clinicType = $("#selectClinicType").dxSelectBox("instance").option("value");
+                }
+
+                if (!clinicType) {
+                    Message("Silakan pilih format klinik terlebih dahulu.", 'e').show();
+                    return;
+                }
+
+                var files = $('#file')[0].files[0];
+                if (!files) {
+                    Message("Silakan pilih berkas Excel terlebih dahulu.", 'e').show();
+                    return;
+                }
+
+                getLoadPanelInstance().show();
+                $("#file").prop("disabled", true);
+                $("#buttonUpload").prop("disabled", true);
+
+                var formData = new FormData();
+                formData.append('file', files);
+                formData.append('clinicType', clinicType);
+
+                $.ajax({
+                    url: '/MedicalReimbursement/ReimbursementRequest/SubmitUploadReimbursementRequest',
+                    type: 'post',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (res) {
+                        $("#file").prop("disabled", false);
+                        $("#buttonUpload").prop("disabled", false);
+                        getLoadPanelInstance().hide();
+
+                        if (res.Status == "Success") {
+                            $("#popup-upload").dxPopup("instance").hide();
+                            Search();
+                            var successMsg = (res.Messages && res.Messages.length > 0) ? res.Messages[res.Messages.length - 1] : "Upload completed successfully";
+                            Message(successMsg, 'i').show();
+                        } else {
+                            var errMsg = "";
+                            var no = 1;
+                            if (res.Messages && res.Messages.length > 0) {
+                                for (var key in res.Messages) {
+                                    errMsg += no + ". " + res.Messages[key] + "<br/>";
+                                    no++;
+                                }
+                            } else {
+                                errMsg = "Upload failed.";
+                            }
+                            Message(errMsg, 'e').show();
+                        }
+                    },
+                    error: function (error) {
+                        $("#file").prop("disabled", false);
+                        $("#buttonUpload").prop("disabled", false);
+                        getLoadPanelInstance().hide();
+                        Message("An error occurred during upload", 'e').show();
+                    }
+                });
+            }
+
+    </script>
+}

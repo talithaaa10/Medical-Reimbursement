@@ -1,0 +1,43 @@
+﻿@(Html.DevExtreme().Popup()
+    .ID("popup-signature")
+    .MaxWidth(400)
+    .MaxHeight(320)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template-signature"))
+{
+    <div class="card border-0 shadow-none">
+        <div id="card-container" class="card-body">
+            <div  class="d-flex flex-column" style="height: 100%;">
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <label for="file" class="custom-file-upload">
+                            <i class="fa fa-cloud-upload"></i> Choose File
+                        </label>
+                        <input type="file" id="file" onchange="setFileName()" />
+                        <span id="file-name" style="margin-left: 10px;">No file chosen</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mt-2 d-flex justify-content-center">
+                        <div style="width:150px;height:150px;" id="imagePreview"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mt-3 d-flex justify-content-center">
+                        <button id="saveButton" class="btn btn-primary" onclick="saveSignature()">Save</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+} 

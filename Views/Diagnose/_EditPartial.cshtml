@@ -1,0 +1,53 @@
+@(Html.DevExtreme().Popup()
+    .ID("popup-edit")
+    .MaxWidth(600)
+    .MaxHeight(300)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template-edit"))
+{
+    <div class="col-12 mt-n2 px-md-3" style="text-align:end;">
+
+        <button type="button" id="btnSave"class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+            <span class="button-inner"><i class="fa fa-save text-white"></i> Save</span>
+        </button>
+    </div>
+    <form id="formEdit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="Id" name="Id" />
+        <div class="card border-0 shadow-none">
+            <div class="card-body">
+                <div class="form-group row">
+                    <label class="col-md-3 mt-1">Disease Category*</label>
+                    <div class="col-md-9">
+                        @(Html.DevExtreme().SelectBox()
+                            .ID("DiseaseCategoryId")
+                            .Name("DiseaseCategoryId")
+                            .DisplayExpr("Description")
+                            .ValueExpr("Id")
+                            .DataSource(d => d.Mvc().Controller("DiseaseCategory").LoadAction("GetLookup").Key("Id"))
+                            )
+                    </div>
+                </div>
+                <div class="form-group row mt-2">
+                    <label class="col-md-3 mt-1">Name*</label>
+                    <div class="col-md-9">
+                        @(Html.DevExtreme().TextArea()
+                            .ID("Name")
+                            .Name("Name")
+                            
+                            )
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </form>
+
+
+}

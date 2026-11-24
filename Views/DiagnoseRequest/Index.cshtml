@@ -1,0 +1,534 @@
+@{
+    ViewData["Title"] = "Reimbursement Diagnose";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold d-block mb-2">scan or enter the reimbursement number</label>
+
+    <div class="btn-group " role="group">
+        <button type="button" id="btnInputMode" class="btn btn-primary px-4" onclick="setVerifyMode('input')">
+            <i class="fa fa-keyboard me-1"></i> Input
+        </button>
+
+        <button type="button" id="btnScanMode" class="btn btn-outline-primary px-4" onclick="setVerifyMode('scan')">
+            <i class="fa fa-qrcode me-1"></i> Scan QR Using Camera
+        </button>
+    </div>
+
+    <div id="inputMode" class="mt-2" style="display:none;">
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="d-flex gap-2" style="width: 400px;">
+                <input type="text" id="BarcodeScanner" class="form-control" placeholder="Input reimbursement no..." autocomplete="off" />
+                <button type="button" class="btn btn-primary" onclick="searchReimbursement()">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+
+            <div>
+                <span class="text-muted fw-semibold fs-5">Reimbursement No: </span>
+                <span id="ReimbursementNo" class="text-primary fw-bold fs-5">-</span>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="scanMode" class="mt-2" style="display:none;">
+        <div id="reader" class="r bg-light p-2" style="width:350px;"></div>
+
+        <button type="button" id="btnStopCamera" class="btn btn-outline-danger btn-sm mt-2 d-none" onclick="stopCameraScanner()">
+            <i class="fa fa-stop"></i> Stop Scanner
+        </button>
+    </div>
+</div>
+
+<div class="card-body">
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card shadow-none rounded-0">
+                @(Html.DevExtreme().DataGrid()
+                                .ID("gridDiagnose")
+                                .ShowBorders(false)
+                                .RowAlternationEnabled(true)
+                                .Selection(s => s.Mode(SelectionMode.Single))
+                                .HoverStateEnabled(true)
+                                .Paging(p => p.PageSize(5))
+                                .OnCellPrepared("onCellPrepared")
+                                .Columns(columns =>
+                                {
+                                    columns.Add().DataField("InvoiceDate").DataType(GridColumnDataType.Date).Format("yyyy-MM-dd").Caption("Invoice Date");
+                                    columns.Add().DataField("EmployeeCode").Caption("Employe Id");
+                                    columns.Add().DataField("EmployeeName").Caption("Employe Name");
+                                    columns.Add().DataField("PatientName").Caption("Patient Name");
+                                    columns.Add().DataField("ClinicDiagnose").Caption("Clinic Diagnose").Visible(false);
+                                    columns.Add().DataField("DiagnoseName").Caption("Diagnose").Visible(false);
+                                    columns.Add().DataField("DiagnoseStatus").Caption("Status").Width(130);
+                                })
+                                .OnSelectionChanged("onRowSelected")
+                                )
+            </div>
+
+            <div class="card shadow-none rounded-0 border-0 mb-3">
+                <div class="bg-light p-2 " style="height:480px;text-align:center;overflow:hidden;">
+                    <iframe id="ReceiptPreviewFrame" class="w-100 h-100" style="border:none;display:none;"></iframe>
+                    <div id="NoReceiptMsg" class="text-muted mt-5 pt-5">
+                        Please select a row in the table to see a document preview.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5 ps-md-4">
+            <div id="panelDetail" class="h-100 d-none">
+                <div class="d-flex gap-2 mb-4 pb-3">
+                    <button type="button" class="btn btn-success flex-fill" onclick="ApproveDiagnose()">
+                        <i class="fa fa-check"></i> Verification
+                    </button>
+                    <button type="button" class="btn btn-danger flex-fill" onclick="RejectDiagnose()">
+                        <i class="fa fa-times"></i> Reject
+                    </button>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-semibold">Clinic Diagnose</label>
+                    @(Html.DevExtreme().TextBox()
+                        .ID("ClinicDiagnose")
+                        .Name("ClinicDiagnose")
+                        .ReadOnly(true)
+                        .Placeholder("No clinic diagnose")
+                    )
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-semibold">Diagnose</label>
+                    @(Html.DevExtreme().SelectBox()
+                        .ID("DiagnoseId")
+                        .Name("DiagnoseId")
+                        .DataSource(d => d.Mvc()
+                            .Controller("Diagnose")
+                            .LoadAction("GetLookup")
+                            .Key("Id")
+                            .LoadMode(DataSourceLoadMode.Raw))
+                        .DisplayExpr("Description")
+                        .ValueExpr("Id")
+                        .SearchEnabled(true)
+                        .ShowClearButton(true)
+                        .Placeholder("Select diagnose...")
+                    )
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-semibold">Note / Reason <span class="text-muted">(Required if rejecting)</span></label>
+                    @(Html.DevExtreme().TextArea()
+                        .ID("DiagnoseReason")
+                        .Name("DiagnoseReason")
+                        .Height(120)
+                        .Placeholder("Enter notes or rejection reason...")
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+@section scripts {
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        var currentDetailId = null;
+        var currentDiagnoseId = null;
+        var html5QrCode = null;
+
+        function resetDiagnoseDetail() {
+            currentDetailId = null;
+            currentDiagnoseId = null;
+            $("#panelDetail").addClass("d-none");
+            $("#ReceiptPreviewFrame").attr("src", "").hide();
+            $("#NoReceiptMsg").show();
+
+            if ($("#ClinicDiagnose").length && $("#ClinicDiagnose").dxTextBox("instance")) {
+                $("#ClinicDiagnose").dxTextBox("instance").option("value", "");
+            }
+            if ($("#DiagnoseId").length && $("#DiagnoseId").dxSelectBox("instance")) {
+                $("#DiagnoseId").dxSelectBox("instance").option("value", null);
+            }
+            if ($("#DiagnoseReason").length && $("#DiagnoseReason").dxTextArea("instance")) {
+                $("#DiagnoseReason").dxTextArea("instance").option("value", "");
+            }
+            if ($("#DiagnoseStatus").length && $("#DiagnoseStatus").dxTextBox("instance")) {
+                $("#DiagnoseStatus").dxTextBox("instance").option("value", "");
+            }
+            if ($("#warningBanner").length) {
+                $("#warningBanner").addClass("d-none");
+            }
+            if ($("#warningText").length) {
+                $("#warningText").text("");
+            }
+        }
+
+        function resetDiagnoseAll() {
+            resetDiagnoseDetail();
+            var dataGrid = $("#gridDiagnose").dxDataGrid("instance");
+            if (dataGrid) {
+                dataGrid.option("dataSource", []);
+                dataGrid.refresh();
+                dataGrid.clearSelection();
+            }
+            $("#ReimbursementNo").text("-");
+            $("#BarcodeScanner").val("").data("lastScanned", "").focus();
+        }
+
+        function onCellPrepared(e) {
+            if (e.rowType === "data" && e.column.dataField === "DiagnoseStatus") {
+                var value = e.value || "Pending";
+                var badgeClass = "badge bg-warning text-dark";
+
+                if (value === "Approved") badgeClass = "badge bg-success";
+                else if (value === "Rejected") badgeClass = "badge bg-danger";
+
+                e.cellElement.css("text-align", "center");
+                e.cellElement.html(`<span class="${badgeClass}">${value}</span>`);
+            }
+        }
+
+        $(document).ready(function () {
+            setVerifyMode('input');
+            var urlParams = new URLSearchParams(window.location.search);
+            var barcodeDokumen = urlParams.get('barcode');
+
+            if (barcodeDokumen) {
+                $("#BarcodeScanner").val(barcodeDokumen);
+                $("#ReimbursementNo").text(barcodeDokumen);
+                LoadDataByBarcode(barcodeDokumen);
+            }
+        });
+
+        function setVerifyMode(mode) {
+            if (mode === "input") {
+                $("#inputMode").show();
+                $("#scanMode").hide();
+                $("#btnInputMode").removeClass("btn-outline-primary").addClass("btn-primary");
+                $("#btnScanMode").removeClass("btn-primary").addClass("btn-outline-primary");
+                stopCameraScanner();
+                $("#BarcodeScanner").focus();
+            } else {
+                $("#inputMode").hide();
+                $("#scanMode").show();
+                $("#btnScanMode").removeClass("btn-outline-primary").addClass("btn-primary");
+                $("#btnInputMode").removeClass("btn-primary").addClass("btn-outline-primary");
+                startCameraScanner();
+            }
+        }
+
+        function searchReimbursement() {
+            var barcodeVal = $("#BarcodeScanner").val().trim();
+
+            if (barcodeVal) {
+                $("#ReimbursementNo").text(barcodeVal);
+                LoadDataByBarcode(barcodeVal);
+            } else {
+                Message("Silakan ketik nomor reimbursement terlebih dahulu.", "w").show();
+            }
+        }
+        $("#BarcodeScanner").on("keypress", function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                searchReimbursement();
+            }
+        });
+
+        function startCameraScanner() {
+            $("#reader").show();
+            $("#btnStopCamera").removeClass("d-none");
+            if (html5QrCode) return;
+
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                onScanSuccess,
+                function() {}
+            ).catch(function(err) {
+                Message("Gagal mengakses kamera: " + err, "e").show();
+                stopCameraScanner();
+            });
+        }
+
+        function onScanSuccess(decodedText) {
+            stopCameraScanner();
+            $("#BarcodeScanner").val(decodedText);
+            $("#ReimbursementNo").text(decodedText);
+            LoadDataByBarcode(decodedText);
+        }
+
+        function stopCameraScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(function() {
+                    html5QrCode.clear();
+                    html5QrCode = null;
+                    $("#reader").hide();
+                    $("#btnStopCamera").addClass("d-none");
+                }).catch(function() {
+                    html5QrCode = null;
+                    $("#reader").hide();
+                    $("#btnStopCamera").addClass("d-none");
+                });
+            } else {
+                $("#reader").hide();
+                $("#btnStopCamera").addClass("d-none");
+            }
+        }
+
+        function LoadDataByBarcode(barcode) {
+            $("#BarcodeScanner").data("lastScanned", barcode);
+            resetDiagnoseDetail();
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/DiagnoseRequest/GetListByBarcode",
+                type: "GET",
+                data: { barcode: barcode }
+            }).done(function(response) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+
+                var dataGrid = $("#gridDiagnose").dxDataGrid("instance");
+                if (!response || response.length === 0) {
+                    Message("Data Not Found.", "i").show();
+                    resetDiagnoseAll();
+                    return;
+                }
+
+                dataGrid.option("dataSource", response);
+                dataGrid.refresh();
+                dataGrid.clearSelection();
+                $("#BarcodeScanner").val("").blur();
+            }).fail(function(xhr) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                Message(xhr.responseText || "An error occurred.", "e").show();
+            });
+        }
+
+        function onRowSelected(e) {
+            var selectedData = e.selectedRowsData[0];
+
+            if (!selectedData) {
+                resetDiagnoseDetail();
+                return;
+            }
+
+            $("#panelDetail").removeClass("d-none");
+
+            currentDetailId = selectedData.Id || selectedData.id;
+            currentDiagnoseId = selectedData.DiagnoseId || selectedData.diagnoseId || null;
+
+            var remarkText = selectedData.Remark || selectedData.remark;
+
+            if (remarkText && remarkText.trim() !== "" && remarkText.trim() !== "-") {
+                $("#warningText").text(remarkText);
+                $("#warningBanner").removeClass("d-none");
+            } else {
+                $("#warningBanner").addClass("d-none");
+            }
+
+            var attName = selectedData.AttachmentName || selectedData.attachmentName;
+            var attPath = selectedData.AttachmentPath || selectedData.attachmentPath;
+
+            if (attName && attPath) {
+                var receiptUrl = "/MedicalReimbursement/ReimbursementRequest/ViewDetailAttachment?path=" +
+                    encodeURIComponent(attPath) + "&fileName=" + encodeURIComponent(attName);
+
+                $("#ReceiptPreviewFrame").attr("src", receiptUrl).show();
+                $("#NoReceiptMsg").hide();
+            } else {
+                $("#ReceiptPreviewFrame").attr("src", "").hide();
+                $("#NoReceiptMsg").show();
+            }
+
+            var clinicDiag = selectedData.ClinicDiagnose || selectedData.clinicDiagnose || "";
+
+            var diagStatus = selectedData.DiagnoseStatus || selectedData.diagnoseStatus || "Pending";
+            var diagRejectReason = selectedData.DiagnoseReject || selectedData.diagnoseReject || "";
+
+            if ($("#DiagnoseId").length && $("#DiagnoseId").dxSelectBox("instance")) {
+                var diagBox = $("#DiagnoseId").dxSelectBox("instance");
+                if (currentDiagnoseId) {
+                    diagBox.option("value", currentDiagnoseId);
+                } else if (clinicDiag) {
+                    var ds = diagBox.getDataSource();
+                    if (ds && ds.items()) {
+                        var items = ds.items();
+                        var matched = items.find(function (it) {
+                            return it.Description && it.Description.trim().toLowerCase() === clinicDiag.trim().toLowerCase();
+                        }) || items.find(function (it) {
+                            return it.Description && (it.Description.toLowerCase().includes(clinicDiag.toLowerCase()) || clinicDiag.toLowerCase().includes(it.Description.toLowerCase()));
+                        });
+                        if (matched) {
+                            diagBox.option("value", matched.Id);
+                            currentDiagnoseId = matched.Id;
+                        } else {
+                            diagBox.option("value", null);
+                        }
+                    } else {
+                        diagBox.option("value", null);
+                    }
+                } else {
+                    diagBox.option("value", null);
+                }
+            }
+
+            if ($("#ClinicDiagnose").length && $("#ClinicDiagnose").dxTextBox("instance")) {
+                $("#ClinicDiagnose").dxTextBox("instance").option("value", clinicDiag);
+            }
+
+            if ($("#DiagnoseStatus").length && $("#DiagnoseStatus").dxTextBox("instance")) {
+                $("#DiagnoseStatus").dxTextBox("instance").option("value", diagStatus);
+            }
+
+            if ($("#DiagnoseReason").length && $("#DiagnoseReason").dxTextArea("instance")) {
+                $("#DiagnoseReason").dxTextArea("instance").option("value", diagRejectReason);
+            }
+        }
+
+        function LoadDataByBarcodeSilently(barcode) {
+            $.ajax({
+                url: "/MedicalReimbursement/DiagnoseRequest/GetListByBarcode",
+                type: "GET",
+                data: { barcode: barcode }
+            }).done(function(response) {
+                var pendingItems = (response || []).filter(function (item) {
+                    var status = (item.DiagnoseStatus || item.diagnoseStatus || "Pending").toLowerCase();
+                    return status === "pending";
+                });
+
+                if (!response || response.length === 0 || pendingItems.length === 0) {
+                    resetDiagnoseAll();
+                    Message("Semua data untuk reimbursement ini telah selesai diproses.", "s").show();
+                } else {
+                    var dataGrid = $("#gridDiagnose").dxDataGrid("instance");
+                    dataGrid.option("dataSource", response);
+                    dataGrid.refresh();
+                    dataGrid.clearSelection();
+                    resetDiagnoseDetail();
+                }
+            });
+        }
+
+                function ApproveDiagnose() {
+            if (!currentDetailId) {
+                Message("Please select an item from the table.", "e").show();
+                return;
+            }
+
+            var selectedDiagId = null;
+            if ($("#DiagnoseId").length && $("#DiagnoseId").dxSelectBox("instance")) {
+                selectedDiagId = $("#DiagnoseId").dxSelectBox("instance").option("value");
+            }
+            if (!selectedDiagId) {
+                selectedDiagId = currentDiagnoseId;
+            }
+
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/DiagnoseRequest/ApproveDiagnose",
+                type: "POST",
+                data: {
+                    id: currentDetailId,
+                    diagnoseId: selectedDiagId
+                },
+                contentType: "application/x-www-form-urlencoded"
+            }).done(function(res) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+
+                if (res.Status == "Success" || res.status == "Success") {
+                    Message("Successfully verified.", "i").show();
+                    resetDiagnoseDetail();
+
+                    var activeBarcode = $("#BarcodeScanner").data("lastScanned") || $("#ReimbursementNo").text().trim();
+                    if (activeBarcode === "-") activeBarcode = "";
+                    $("#gridDiagnose").dxDataGrid("instance").clearSelection();
+
+                    if (activeBarcode) {
+                        LoadDataByBarcodeSilently(activeBarcode);
+                    } else {
+                        resetDiagnoseAll();
+                    }
+                    if (typeof CheckUnverifiedRequests === "function") {
+                        CheckUnverifiedRequests();
+                    }
+
+                } else {
+                    Message(res.Messages ? res.Messages.join("<br/>") : "Gagal menyimpan data.", "e").show();
+                }
+            }).fail(function(xhr) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                Message(xhr.responseText, "e").show();
+            });
+        }
+
+                function RejectDiagnose() {
+            var reason = $("#DiagnoseReason").dxTextArea("instance").option("value");
+
+            if (!currentDetailId) {
+                Message("Please select an item from the table.", "e").show();
+                return;
+            }
+
+            if (!reason || reason.trim() === "") {
+                Message("Please fill in the rejection reason.", "e").show();
+                return;
+            }
+
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/DiagnoseRequest/RejectDiagnose",
+                type: "POST",
+                data: {
+                    id: currentDetailId,
+                    reason: reason
+                },
+                contentType: "application/x-www-form-urlencoded"
+            }).done(function(res) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+
+                if (res.Status == "Success" || res.status == "Success") {
+                    Message("Diagnose rejected successfully.", "i").show();
+                    resetDiagnoseDetail();
+
+                    var activeBarcode = $("#BarcodeScanner").data("lastScanned") || $("#ReimbursementNo").text().trim();
+                    if (activeBarcode === "-") activeBarcode = "";
+                    $("#gridDiagnose").dxDataGrid("instance").clearSelection();
+
+                    if (activeBarcode) {
+                        LoadDataByBarcodeSilently(activeBarcode);
+                    } else {
+                        resetDiagnoseAll();
+                    }
+
+                    if (typeof CheckUnverifiedRequests === "function") {
+                        CheckUnverifiedRequests();
+                    }
+
+                } else {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    Message(message || "Gagal menyimpan data.", "e").show();
+                }
+            }).fail(function(xhr) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                Message(xhr.responseText, "e").show();
+            });
+        }
+    </script>
+}

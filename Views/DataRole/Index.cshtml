@@ -1,0 +1,544 @@
+@using MedicalReimbursement.Resources
+@{
+    ViewData["Title"] = "Data Role";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+
+<input type="hidden" id="hiddenId" />
+<input type="hidden" id="hiddenName" />
+
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix">
+    <div class="tool-group">
+        <button type="button" class="btn btn-success mx-1" data-toggle="tooltip" title="Add New" onclick="Add()">
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+        </button>
+        <button type="button" id="btnUpdate" class="btn btn-warning mx-1" onclick="Update()" data-toggle="tooltip" title="Detail">
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+        </button>
+        <a class="btn btn-danger mx-1" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+        </a>
+    </div>
+    <div class="clear"></div>
+    <div class="quick-filters-bar s-Serenity-QuickFilterBar s-QuickFilterBar clear">
+        <div class="col-md-7">
+            <div class="quick-filter-item mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1">
+                <button type="button" class="btn btn-info" onclick="Search()">Search</button>
+            </div>
+        </div>
+        <div class="col-md-5 mt-md-4 mt-lg-4 mt-sm-4 mt-xs-1" style="text-align:end">
+            <button type="button" class="btn btn-info" onclick="ShowHide()"><i class="fa fa-eye"></i></button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        @(
+                Html.DevExtreme().DataGrid<MedicalReimbursement.Resources.DataRoleResponseResource>()
+                .ID("gridContainer")
+                .KeyExpr("Id")
+                .FilterRow(filterRow => filterRow.Visible(true).ApplyFilter(GridApplyFilterMode.Auto))
+                .Sorting(sorting => sorting.Mode(GridSortingMode.Multiple))
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(headerFilter => headerFilter.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager =>
+                {
+                    pager.Visible(true);
+                    pager.DisplayMode(GridPagerDisplayMode.Compact);
+                    pager.ShowPageSizeSelector(true);
+                    pager.AllowedPageSizes(new JS("[20, 50, 100, 'all']"));
+                    pager.ShowInfo(true);
+                    pager.ShowNavigationButtons(true);
+                })
+                .RemoteOperations(true)
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .ShowBorders(true)
+                .WordWrapEnabled(false)
+                .OnRowDblClick("function(e) { Update(); }")
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.UserId).Visible(false);
+                    columns.AddFor(m => m.UserName).Caption("UserName").SortOrder(SortOrder.Asc);
+                    columns.AddFor(m => m.FullName).Caption("Name");
+                    columns.AddFor(m => m.Division).Caption("Division");
+                    columns.AddFor(m => m.RoleName).Caption("Role");
+                    columns.AddFor(m => m.DepartmentNames).Caption("Allowed Department(s)");
+                    columns.AddFor(m => m.PersonNames).Caption("Allowed Person(s) (By Person)");
+                    columns.AddFor(m => m.IsPersonAccess).Caption("Person Access").Visible(false);
+                })
+                )
+    </div>
+</div>
+
+@(Html.DevExtreme().Popup()
+    .ID("popup-edit")
+    .Width(780)
+    .Height(620)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template"))
+{
+    <div class="col-12 mt-n2 px-md-3" style="text-align:end;">
+        <button type="button" id="btnSave" class="btn btn-success" data-toggle="tooltip" title="Save" onclick="SaveData()">
+            <span class="button-inner"><i class="fa fa-save text-white"></i> Save</span>
+        </button>
+    </div>
+    <form id="formEdit" class="form mx-3 my-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" id="Id" />
+
+        <div class="form-group row mb-2">
+            <label class="col-md-3 col-form-label fw-bold">User / Admin <span class="text-danger">*</span></label>
+            <div class="col-md-9">
+                @(Html.DevExtreme().SelectBox()
+                            .ID("SelectUserId")
+                            .Name("UserId")
+                            .DataSource(d => d.Mvc()
+                            .Controller("DataRole")
+                            .LoadAction("GetUserLookup")
+                            .Key("Id")
+                            )
+                            .ValueExpr("Id")
+                            .DisplayExpr("DisplayText")
+                            .SearchEnabled(true)
+                            .ShowClearButton(true)
+                            .Placeholder("Pilih User / Admin Medical...")
+                            .OnSelectionChanged("onUserSelectionChanged")
+                            )
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label class="col-md-3 col-form-label fw-bold">Name</label>
+            <div class="col-md-9">
+                @(Html.DevExtreme().TextBox()
+                            .ID("AdminFullName")
+                            .Name("FullName")
+                            .Placeholder("Name")
+                            .ReadOnly(true)
+                            )
+            </div>
+        </div>
+
+        <div class="form-group row mb-2">
+            <label class="col-md-3 col-form-label fw-bold">Division</label>
+            <div class="col-md-9">
+                @(Html.DevExtreme().TextBox()
+                            .ID("AdminDivision")
+                            .Name("Division")
+                            .Placeholder("Division")
+                            .ReadOnly(true)
+                            )
+            </div>
+        </div>
+
+        <div class="form-group row mb-3">
+            <label class="col-md-3 col-form-label fw-bold">Role</label>
+            <div class="col-md-9">
+                @(Html.DevExtreme().TextBox()
+                            .ID("AdminRoleName")
+                            .Name("RoleName")
+                            .Placeholder("Role")
+                            .ReadOnly(true)
+                            )
+        </div>
+    </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card h-100 shadow-none" style="border: 1px solid #0066b2; border-radius: 4px;">
+                    <div class="card-header text-white py-2 px-3 d-flex justify-content-between align-items-center"
+                         style="background-color: #0066b2; border-top-left-radius: 3px; border-top-right-radius: 3px;">
+                        <span class="fw-bold" style="font-size: 0.9rem;">
+                            <i class="fa fa-building me-2"></i>1. Department Access
+                        </span>
+                        <span id="lblDeptCount" class="badge bg-white fw-semibold"
+                              style="color: #0066b2; border: 1px solid #0066b2; border-radius: 4px; font-size: 0.75rem;">
+                            0 / 0 Selected
+                        </span>
+                    </div>
+                    <div class="card-body p-3">
+                        <input type="text" class="form-control form-control-sm mb-2"
+                               style="border-radius: 4px; border: 1px solid #0066b2;"
+                               placeholder="Search Department..." onkeyup="filterOptions(this, '#deptOptionsList')" />
+
+                        <div class="form-check mb-2 pb-2 border-bottom">
+                            <input class="form-check-input" type="checkbox" id="chkSelectAllDepts" onchange="toggleSelectAllDepts(this)">
+                            <label class="form-check-label fw-semibold cursor-pointer" for="chkSelectAllDepts">Select All</label>
+                        </div>
+
+                        <div id="deptOptionsList" class="p-1" style="max-height: 220px; overflow-y: auto;">
+                            <p class="text-muted small mb-0">Loading departments...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 shadow-none" style="border: 1px solid #0066b2; border-radius: 4px;">
+                    <div class="card-header text-white py-2 px-3 d-flex justify-content-between align-items-center"
+                         style="background-color: #0066b2; border-top-left-radius: 3px; border-top-right-radius: 3px;">
+                        <span class="fw-bold" style="font-size: 0.9rem;">
+                            <i class="fa fa-users me-2"></i>2. By Person Access
+                        </span>
+                        <span id="lblPersonCount" class="badge bg-white fw-semibold"
+                              style="color: #0066b2; border: 1px solid #0066b2; border-radius: 4px; font-size: 0.75rem;">
+                            0 / 0 Selected
+                        </span>
+                    </div>
+                    <div class="card-body p-3">
+                        <input type="text" class="form-control form-control-sm mb-2"
+                               style="border-radius: 4px; border: 1px solid #0066b2;"
+                               placeholder="Search Person..." onkeyup="filterOptions(this, '#personOptionsList')" />
+
+                        <div class="form-check mb-2 pb-2 border-bottom">
+                            <input class="form-check-input" type="checkbox" id="chkSelectAllPersons" onchange="toggleSelectAllPersons(this)">
+                            <label class="form-check-label fw-semibold cursor-pointer" for="chkSelectAllPersons">Select All</label>
+                        </div>
+
+                        <div id="personOptionsList" class="p-1" style="max-height: 220px; overflow-y: auto;">
+                            <p class="text-muted small mb-0">Loading persons...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section scripts
+{
+    <script>
+        var colStatus = false;
+        var EditMode = "";
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 220;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/DataRole/GetList",
+            });
+
+            var grid = $("#gridContainer").dxDataGrid("instance");
+            grid.option("dataSource", myStore);
+        }
+
+        function ShowHide() {
+            colStatus = !colStatus;
+            $("#gridContainer").dxDataGrid("instance").columnOption("IsPersonAccess", "visible", colStatus);
+        }
+
+        function onUserSelectionChanged(e) {
+            if (e.selectedItem) {
+                var selectedUserId = e.selectedItem.Id;
+
+                // Auto-fill informasi Nama, Divisi, dan Role
+                if ($('#AdminFullName').dxTextBox('instance'))
+                    $('#AdminFullName').dxTextBox('instance').option('value', e.selectedItem.Name || e.selectedItem.FullName || '');
+                if ($('#AdminDivision').dxTextBox('instance'))
+                    $('#AdminDivision').dxTextBox('instance').option('value', e.selectedItem.Division || '');
+                if ($('#AdminRoleName').dxTextBox('instance'))
+                    $('#AdminRoleName').dxTextBox('instance').option('value', e.selectedItem.RoleName || '');
+
+                // Muat ulang daftar opsi Departemen dan Person sesuai User yang dipilih
+                var currentDataRoleId = $("#Id").val();
+                loadFormData(currentDataRoleId, selectedUserId);
+            } else {
+                if ($('#AdminFullName').dxTextBox('instance')) $('#AdminFullName').dxTextBox('instance').option('value', '');
+                if ($('#AdminDivision').dxTextBox('instance')) $('#AdminDivision').dxTextBox('instance').option('value', '');
+                if ($('#AdminRoleName').dxTextBox('instance')) $('#AdminRoleName').dxTextBox('instance').option('value', '');
+
+                // Reset list jika user dibersihkan
+                $("#deptOptionsList").html('<p class="text-muted small mb-0">Silakan pilih User terlebih dahulu.</p>');
+                $("#personOptionsList").html('<p class="text-muted small mb-0">Silakan pilih User terlebih dahulu.</p>');
+                updateDeptCount();
+                updatePersonCount();
+            }
+        }
+
+        function Add() {
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({
+                title: "Add Data Role",
+                contentTemplate: $("#template"),
+            });
+
+            EditMode = 'Create';
+            popup.show();
+
+            $("#Id").val("");
+
+            if ($('#SelectUserId').dxSelectBox('instance')) $('#SelectUserId').dxSelectBox('instance').option('value', null);
+            if ($('#AdminFullName').dxTextBox('instance')) $('#AdminFullName').dxTextBox('instance').option('value', '');
+            if ($('#AdminDivision').dxTextBox('instance')) $('#AdminDivision').dxTextBox('instance').option('value', '');
+            if ($('#AdminRoleName').dxTextBox('instance')) $('#AdminRoleName').dxTextBox('instance').option('value', '');
+
+            loadFormData(null, null);
+        }
+
+        function Update() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            if (!selectedRowsData || selectedRowsData.length === 0) {
+                DevExpress.ui.notify({
+                    message: "Please select data to update",
+                    position: { my: "center top", at: "center top" }
+                }, "warning", 3000);
+                return;
+            }
+
+            var data = selectedRowsData[0];
+            var dataId = data.Id || data.id;
+            var userId = data.UserId || data.userId;
+
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({
+                title: "Update Data Role - " + (data.FullName || data.UserName || ""),
+                contentTemplate: $("#template"),
+            });
+
+            EditMode = 'Update';
+            popup.show();
+
+            $("#Id").val(dataId);
+
+            if ($('#SelectUserId').dxSelectBox('instance')) $('#SelectUserId').dxSelectBox('instance').option('value', userId);
+            if ($('#AdminFullName').dxTextBox('instance')) $('#AdminFullName').dxTextBox('instance').option('value', data.FullName || '');
+            if ($('#AdminDivision').dxTextBox('instance')) $('#AdminDivision').dxTextBox('instance').option('value', data.Division || '');
+            if ($('#AdminRoleName').dxTextBox('instance')) $('#AdminRoleName').dxTextBox('instance').option('value', data.RoleName || '');
+
+            loadFormData(dataId, userId);
+        }
+
+        function SaveData() {
+            var selectUserInstance = $('#SelectUserId').dxSelectBox('instance');
+            var selectedUserId = selectUserInstance ? selectUserInstance.option('value') : null;
+
+            if (!selectedUserId || selectedUserId === "00000000-0000-0000-0000-000000000000") {
+                DevExpress.ui.notify({
+                    message: "Silakan pilih User / Admin Medical terlebih dahulu.",
+                    position: { my: "center top", at: "center top" }
+                }, "error", 3000);
+                return;
+            }
+
+            var selectedDeptIds = [];
+            $(".dept-item-chk:checked").each(function () {
+                var v = $(this).val();
+                if (v && v !== "undefined") {
+                    selectedDeptIds.push(v);
+                }
+            });
+
+            var selectedPersonIds = [];
+            $(".person-item-chk:checked").each(function () {
+                var v = $(this).val();
+                if (v && v !== "undefined") {
+                    selectedPersonIds.push(v);
+                }
+            });
+
+            var idVal = $("#Id").val();
+
+            var payload = {
+                Id: (idVal && idVal !== "" && idVal !== "00000000-0000-0000-0000-000000000000") ? idVal : null,
+                UserId: selectedUserId,
+                SelectedDepartmentIds: selectedDeptIds,
+                SelectedUserIds: selectedPersonIds,
+                IsPersonAccess: selectedPersonIds.length > 0
+            };
+
+            $("#btnSave").prop("disabled", true);
+
+            $.ajax({
+                url: "/MedicalReimbursement/DataRole/Save",
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload)
+            })
+            .done(function (res) {
+                DevExpress.ui.notify({
+                    message: (res && res.message) ? res.message : "Data role configuration saved successfully.",
+                    position: { my: "center top", at: "center top" }
+                }, "success", 3000);
+
+                $("#popup-edit").dxPopup("instance").hide();
+                $("#gridContainer").dxDataGrid("instance").refresh();
+            })
+            .fail(function (xhr) {
+                var errMessage = "Error saving data role.";
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errMessage = xhr.responseJSON.message;
+                } else if (xhr.responseText) {
+                    errMessage = xhr.responseText;
+                }
+                DevExpress.ui.notify({
+                    message: errMessage,
+                    position: { my: "center top", at: "center top" }
+                }, "error", 3000);
+            })
+            .always(function () {
+                $("#btnSave").prop("disabled", false);
+            });
+        }
+
+        function loadFormData(id, userId) {
+            $.ajax({
+                url: '/MedicalReimbursement/DataRole/GetFormData',
+                type: 'GET',
+                data: { id: id, userId: userId },
+                success: function (res) {
+                    if (res) {
+                        var depts = res.departments || res.Departments || [];
+                        var persons = res.persons || res.Persons || [];
+                        var resUserId = res.userId || res.UserId || userId;
+                        var resId = res.id || res.Id || id;
+
+                        if (resId) {
+                            $("#Id").val(resId);
+                        }
+
+                        if (resUserId && $('#SelectUserId').dxSelectBox('instance')) {
+                            $('#SelectUserId').dxSelectBox('instance').option('value', resUserId);
+                        }
+
+                        var deptHtml = "";
+                        if (depts && depts.length > 0) {
+                            $.each(depts, function (i, d) {
+                                var dId = d.id || d.Id;
+                                var dName = d.name || d.Name || "";
+                                var isChecked = (d.isChecked !== undefined) ? d.isChecked : (d.IsChecked || false);
+                                var chk = isChecked ? "checked" : "";
+                                deptHtml += `<div class="form-check py-1">
+                                    <input class="form-check-input dept-item-chk" type="checkbox" value="${dId}" id="dept_${dId}" ${chk} onchange="updateDeptCount()">
+                                    <label class="form-check-label cursor-pointer" for="dept_${dId}">${dName}</label>
+                                </div>`;
+                            });
+                        } else {
+                            deptHtml = '<p class="text-muted small mb-0">No department data available.</p>';
+                        }
+                        $("#deptOptionsList").html(deptHtml);
+                        updateDeptCount();
+
+                        var personHtml = "";
+                        if (persons && persons.length > 0) {
+                            $.each(persons, function (i, p) {
+                                var pId = p.id || p.Id;
+                                var pName = p.name || p.Name || "";
+                                var isChecked = (p.isChecked !== undefined) ? p.isChecked : (p.IsChecked || false);
+                                var chk = isChecked ? "checked" : "";
+                                personHtml += `<div class="form-check py-1">
+                                    <input class="form-check-input person-item-chk" type="checkbox" value="${pId}" id="person_${pId}" ${chk} onchange="updatePersonCount()">
+                                    <label class="form-check-label cursor-pointer" for="person_${pId}">${pName}</label>
+                                </div>`;
+                            });
+                        } else {
+                            personHtml = '<p class="text-muted small mb-0">No person data available.</p>';
+                        }
+                        $("#personOptionsList").html(personHtml);
+                        updatePersonCount();
+                    }
+                },
+                error: function () {
+                    DevExpress.ui.notify({
+                        message: "Failed to load form options.",
+                        position: { my: "center top", at: "center top" }
+                    }, "error", 3000);
+                }
+            });
+        }
+
+        function Delete() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+
+            if (!selectedRowsData || selectedRowsData.length === 0) {
+                DevExpress.ui.notify({
+                    message: "Please select data to delete",
+                    position: { my: "center top", at: "center top" }
+                }, "error", 3000);
+                return;
+            }
+
+            var data = selectedRowsData[0];
+            var id = data.Id || data.id;
+
+            if (confirm("Are you sure you want to delete this Data Role configuration for " + (data.FullName || data.UserName) + "?")) {
+                $.ajax({
+                    url: "/MedicalReimbursement/DataRole/Delete",
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        DevExpress.ui.notify({
+                            message: "Data role successfully deleted.",
+                            position: { my: "center top", at: "center top" }
+                        }, "success", 3000);
+
+                        dataGrid.refresh();
+                    },
+                    error: function (xhr) {
+                        DevExpress.ui.notify({
+                            message: xhr.responseText || "Failed to delete data role.",
+                            position: { my: "center top", at: "center top" }
+                        }, "error", 3000);
+                    }
+                });
+            }
+        }
+
+        function updateDeptCount() {
+            var count = $(".dept-item-chk:checked").length;
+            var total = $(".dept-item-chk").length;
+            $("#lblDeptCount").text(count + " / " + total + " Selected");
+            $("#chkSelectAllDepts").prop("checked", total > 0 && count === total);
+        }
+
+        function updatePersonCount() {
+            var count = $(".person-item-chk:checked").length;
+            var total = $(".person-item-chk").length;
+            $("#lblPersonCount").text(count + " / " + total + " Selected");
+            $("#chkSelectAllPersons").prop("checked", total > 0 && count === total);
+        }
+
+        function toggleSelectAllDepts(master) {
+            $(".dept-item-chk").prop("checked", $(master).is(":checked"));
+            updateDeptCount();
+        }
+
+        function toggleSelectAllPersons(master) {
+            $(".person-item-chk").prop("checked", $(master).is(":checked"));
+            updatePersonCount();
+        }
+
+        function filterOptions(input, container) {
+            var keyword = $(input).val().toLowerCase();$(container + " .form-check").each(function () {
+                var text = $(this).text().toLowerCase();$(this).toggle(text.indexOf(keyword) > -1);
+            });
+        }
+    </script>
+}

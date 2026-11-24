@@ -1,0 +1,326 @@
+@{
+    ViewData["Title"] = "Expatriat";
+}
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix" style="position: relative; min-height: 50px;">
+    <div class="tool-group" style="display: inline-block; margin: 0;">
+        <button type="button" class="btn btn-warning mx-1" onclick="Update()" data-toggle="tooltip" title="Detail"><span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span></button>
+        <a class="btn btn-info mx-1" href="javascript:UploadFile()" data-toggle="tooltip" title="Upload"><span class="button-inner"><i class="fa fa-upload text-white"></i> Upload</span></a>
+        <a class="btn btn-danger mx-1" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+            <span class="button-inner">
+                <i class="fa fa-trash text-white"></i> Delete
+            </span>
+        </a>
+    </div>
+    <div style="position: absolute; right: 0; top: 0;">
+        <button type="button" class="btn btn-info text-white" onclick="Search()">Reload Data</button>
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()" data-toggle="tooltip" title="Show/Hide Columns">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+</div>
+<div class="row"><div class="col-md-12"></div></div>
+<div class="row">
+    <div class="col-md-12">
+        @(
+                Html.DevExtreme().DataGrid<MedicalReimbursement.Resources.ExpatriatResource>()
+                .ID("gridContainer")
+                .RemoteOperations(true)
+                .Sorting(sorting => sorting.Mode(DevExtreme.AspNet.Mvc.GridSortingMode.Multiple))
+                .FilterRow(filterRow => filterRow.Visible(true).ApplyFilter(DevExtreme.AspNet.Mvc.GridApplyFilterMode.Auto))
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(headerFilter => headerFilter.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager => { pager.Visible(true); pager.DisplayMode(DevExtreme.AspNet.Mvc.GridPagerDisplayMode.Compact); pager.ShowPageSizeSelector(true); pager.AllowedPageSizes(new JS("[20,50,100,'all']")); pager.ShowInfo(true); pager.ShowNavigationButtons(true); })
+                .Scrolling(s => s.ShowScrollbar(DevExtreme.AspNet.Mvc.ShowScrollbarMode.Always))
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(DevExtreme.AspNet.Mvc.SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(false)
+                .ShowBorders(true)
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.EmployeeNo).SortOrder(SortOrder.Asc);
+                    columns.AddFor(m => m.EmployeeName);
+                    columns.AddFor(m => m.OuCode);
+                    columns.AddFor(m => m.Grade);
+                    columns.AddFor(m => m.CostCenter);
+                    columns.AddFor(m => m.Directorate);
+                    columns.AddFor(m => m.Division);
+                    columns.AddFor(m => m.Department);
+                    columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.CreatedBy).Visible(false);
+                    columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.UpdatedBy).Visible(false);
+                })
+                )
+    </div>
+</div>
+<partial name="~/Views/Employee/_EditPartial.cshtml" />
+@(Html.DevExtreme().Popup()
+    .ID("popup-upload")
+    .MaxWidth(900)
+    .MaxHeight(600)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+    )
+
+@using (Html.DevExtreme().NamedTemplate("template-upload"))
+{
+    <div class="d-flex flex-column" style="height: 100%;">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <label for="file" class="custom-file-upload">
+                    <i class="fa fa-cloud-upload"></i> Choose File
+                </label>
+                <input type="file" id="file" accept=".xlsx,.xls" onchange="setFileName()" />
+                <span id="file-name" style="margin-left: 10px;">No file chosen</span>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-9">
+                @(Html.DevExtreme()
+                            .Button()
+                            .ID("buttonUpload")
+                            .Text("Upload")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Contained)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-upload")
+                            .OnClick("uploadFile")
+                            )
+                @(Html.DevExtreme()
+                            .Button().Text("Download Template")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Outlined)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-download")
+                            .OnClick("DownloadTemplate")
+                            )
+                @(Html.DevExtreme()
+                            .Button().Text("Download Log")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Outlined)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-download")
+                            .OnClick("function() { DownloadExcel('gridMessage','Upload Employee Yearly Budget Log.xlsx'); }")
+                            )
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-1 flex-grow-1 d-flex">
+            @(Html.DevExtreme().DataGrid()
+                    .ID("gridMessage")
+                    .KeyExpr("id")
+                    .Sorting(sorting => sorting.Mode(DevExtreme.AspNet.Mvc.GridSortingMode.Multiple))
+                    .FilterRow(filterRow => filterRow.Visible(false).ApplyFilter(DevExtreme.AspNet.Mvc.GridApplyFilterMode.Auto))
+                    .RowAlternationEnabled(true)
+                    .ShowRowLines(true)
+                    .HeaderFilter(headerFilter => headerFilter.Visible(false))
+                    .Paging(paging => paging.PageSize(10))
+                    .Pager(pager =>
+                    {
+                        pager.Visible(true);
+                        pager.DisplayMode(DevExtreme.AspNet.Mvc.GridPagerDisplayMode.Compact);
+                        pager.ShowPageSizeSelector(true);
+                        pager.AllowedPageSizes(new JS("[10]"));
+                        pager.ShowInfo(true);
+                        pager.ShowNavigationButtons(true);
+                    })
+                    .RemoteOperations(false)
+                    .FocusedRowEnabled(true)
+                    .Selection(s => s.Mode(DevExtreme.AspNet.Mvc.SelectionMode.Single))
+                    .ColumnAutoWidth(true)
+                    .ShowBorders(true)
+                    .Columns(columns =>
+                    {
+                        columns.Add().DataField("message").Caption("Upload Result");
+                    })
+                    .Height("100%")
+                    )
+    </div>
+</div>
+}
+
+@section scripts {
+    <script>
+        var EditMode = "";
+        var colStatus = false;
+        var uploadMessages = [];
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 130;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/Expatriat/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+        }
+
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+        }
+
+        function Update() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            var data = selectedRowsData[0];
+            if (data == null) { Message("Please select the data", 'e').show(); return; }
+            var id = data.Id;
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({ title: "Expatriat Detail", contentTemplate: $("#template-edit") });
+            popup.show();
+            $.ajax({
+                url: "/MedicalReimbursement/Expatriat/Get", type: "GET", dataType: "json", data: { Id: id }, success: function (data) {
+                    $("#Id").val(data.Id);
+                    $("#EmployeeNo").dxTextBox("instance").option('value', data.EmployeeNo);
+                    $("#EmployeeName").dxTextBox("instance").option('value', data.EmployeeName);
+                    $("#YearlyBudget").dxNumberBox("instance").option('value', data.YearlyBudget);
+                }
+            });
+        }
+
+        function SaveData() {
+            getLoadPanelInstance().show();
+
+            var formData = new FormData();
+            var form = $("#formEdit");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+
+
+            $.ajax({
+                type: "POST",
+                url: "/MedicalReimbursement/Expatriat/Update",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    getLoadPanelInstance().hide();
+                    if (result.Status == "Success") {
+                        Message("Data saved successfully", 'i').show();
+                        $("#popup-edit").dxPopup("instance").hide();
+                        Search();
+                    } else {
+                        let errorMsg = result.Messages.join('\n');
+                        Message(errorMsg, 'e').show();
+                    }
+                },
+                error: function (error) {
+                    getLoadPanelInstance().hide();
+                    Message("An error occurred while saving data", 'e').show();
+                    console.log(error);
+                }
+            });
+        }
+            function UploadFile() {
+            var d = new Date();
+
+            const popup = $("#popup-upload").dxPopup("instance");
+
+            popup.option({
+                title: "Upload Expatriat Employee",
+                contentTemplate: $("#template-upload"),
+            });
+
+            popup.show();
+            $('#file').val('');
+            $('#file-name').text('No file chosen');
+            var grid = $("#gridMessage").dxDataGrid("instance");
+            grid.option("dataSource", []);
+        }
+
+        function setFileName() {
+            var input = document.getElementById('file');
+            var fileName = input.files[0] ? input.files[0].name : 'No file chosen';
+            document.getElementById('file-name').textContent = fileName;
+        }
+
+        function uploadFile() {
+            getLoadPanelInstance().show();
+            $("#file").prop("disabled", true);
+            $("#buttonUpload").prop("disabled", true);
+
+            var formData = new FormData();
+            var files = $('#file')[0].files[0];
+            formData.append('file', files);
+
+            $.ajax({
+                url: '/MedicalReimbursement/Expatriat/SubmitUploadExpatriat',
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (res) {
+                    var gridData = res.Messages.map(function (message, index) {
+                        return {
+                            id: index + 1,
+                            message: message
+                        };
+                    });
+
+                    var grid = $("#gridMessage").dxDataGrid("instance");
+                    grid.option("dataSource", gridData);
+
+                    $("#file").prop("disabled", false);
+                    $("#buttonUpload").prop("disabled", false);
+
+                    if (res.Status == "Success") {
+
+                        Message("Upload completed successfully", 'i').show();
+                    } else {
+                        Message("Upload completed with errors. Check the log below.", 'e').show();
+                    }
+
+                    Search();
+                    getLoadPanelInstance().hide();
+                },
+                error: function (error) {
+                    $("#file").prop("disabled", false);
+                    $("#buttonUpload").prop("disabled", false);
+                    getLoadPanelInstance().hide();
+                    Message("An error occurred during upload", 'e').show();
+                    //console.log(error);
+                }
+            });
+        }
+
+        function DownloadTemplate() {
+            window.location.href = "/MedicalReimbursement/Expatriat/DownloadTemplate";
+        }
+        function Delete() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var data = dataGrid.getSelectedRowsData()[0];
+            if (!data) { MessageError("Please select data", 'e').show(); return; }
+            ConfirmDelete().show().done(function (dialogResult) { if (dialogResult) { $.post("/MedicalReimbursement/Expatriat/Delete", { id: data.Id }).done(function () { $("#gridContainer").dxDataGrid("instance").refresh(); }).fail(function (xhr, status, error) { Message(error + ", " + xhr.responseText, 'e').show(); }); } });
+        }
+    </script>
+}

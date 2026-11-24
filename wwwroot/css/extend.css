@@ -1,0 +1,367 @@
+﻿.s-sidebar-section.has-children.open > .collapse {
+    display: block !important;
+}
+
+.dx-popup-title {
+    background-color: var(--s-sidebar-band-bg) !important;
+    color: var(--bs-white) !important;
+}
+
+@media screen and (max-width: 1000px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 1.5rem !important; /* Adjust the size as needed */
+    }
+}
+
+@media screen and (max-width: 778px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 1.2rem !important; /* Adjust the size as needed */
+    }
+}
+
+@media screen and (max-width: 660px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 1rem !important; /* Adjust the size as needed */
+    }
+}
+
+@media screen and (max-width: 586px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 0.8rem !important; /* Adjust the size as needed */
+    }
+}
+
+@media screen and (max-width: 514px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 0.7rem !important; /* Adjust the size as needed */
+    }
+}
+
+@media screen and (max-width: 450px) {
+    .s-sidebar-band-title, .s-sidebar-band-title2 {
+        font-size: 0.5rem !important; /* Adjust the size as needed */
+    }
+}
+
+/* Add this CSS to your stylesheet */
+
+.s-sidebar-menu {
+    list-style: none !important;
+    padding-left: 0 !important;
+}
+
+.s-sidebar-item {
+    position: relative !important;
+    display: block !important;
+}
+
+.s-sidebar-link {
+    display: flex !important;
+    align-items: center !important;
+    padding: 5px 5px !important;
+    text-decoration: none !important;
+}
+
+.s-sidebar-item.has-children .s-sidebar-menu {
+    padding-left: 5px !important; /* Adjust the indent value as needed */
+}
+
+.s-sidebar-section {
+    margin-bottom: 0.5rem !important;
+}
+
+
+.s-sidebar-section-menu {
+    list-style: none !important;
+    padding-left: 5px !important; /* Indent the submenus */
+}
+
+.s-sidebar-item + .s-sidebar-item {
+    margin-top: 0px !important; /* Menambahkan margin antar item */
+}
+
+.form-group {
+    font-family: var(--bs-body-font-family) !important;
+    font-size: var(--bs-body-font-size) !important;
+}
+
+.dx-button-mode-contained.dx-button-success {
+    background-color: #00c292 !important;
+    border-color: transparent;
+    color: #fff;
+}
+
+.dx-button-mode-text {
+    background-color: #ed4040 !important;
+    border-color: #ed4040 !important;
+    color: white !important;
+}
+
+    .dx-button-mode-text .dx-icon {
+        color: white !important;
+    }
+
+    .dx-button-mode-text:hover {
+        color: white !important;
+        background-color: #8b1f1f !important;
+        border-color: #8b1f1f !important;
+    }
+
+
+/*.dx-popup-content {
+    padding-top: 10px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    padding-bottom: 10px !important;
+}*/
+
+.dx-texteditor-input, .dx-checkbox-text, .dx-placeholder,
+.dx-list-item-content, .dx-empty-message, .dx-header-row,
+.dx-row-lines, .dx-field-item-label-text, .dx-tab-content,
+.dx-button-text, dx-popup-content, dx-lookup-field {
+    border-radius: 4px !important;
+    font-family: "Poppins" !important;
+    font-size: 1rem !important;
+}
+
+
+.dx-texteditor.dx-editor-outlined {
+    border-radius: 4px !important;
+    font-family: "Poppins" !important;
+}
+
+.required {
+    color: var(--bs-danger);
+}
+
+.dx-toolbar-before .dx-button {
+    margin-left: 10px !important; /* Sesuaikan jarak sesuai kebutuhan */
+}
+
+.dx-add-button {
+    background-color: #198754 !important; /* Warna latar belakang tombol */
+    color: #ffffff !important; /* Warna teks tombol */
+    border-color: #198754 !important; /* Warna border tombol */
+}
+
+
+.rotate-flip {
+    animation: rotateFlip 3s infinite linear;
+    width: 200px; /* Sesuaikan ukuran gambar sesuai kebutuhan */
+    height: auto;
+}
+
+@keyframes rotateFlip {
+    0% {
+        transform: rotateY(0deg);
+    }
+
+    50% {
+        transform: rotateY(180deg);
+    }
+
+    100% {
+        transform: rotateY(360deg);
+    }
+}
+
+/* Add this CSS to your stylesheet */
+
+.s-sidebar-menu {
+    list-style: none !important;
+    padding-left: 0 !important;
+}
+
+.s-sidebar-item {
+    position: relative !important;
+    display: block !important;
+}
+
+.s-sidebar-link {
+    display: flex !important;
+    align-items: center !important;
+    padding: 5px 5px !important;
+    text-decoration: none !important;
+}
+
+.s-sidebar-item.has-children .s-sidebar-menu {
+    padding-left: 5px !important; /* Adjust the indent value as needed */
+}
+
+.s-sidebar-section-menu {
+    list-style: none !important;
+    padding-left: 5px !important; /* Indent the submenus */
+}
+
+.s-sidebar-item + .s-sidebar-item {
+    margin-top: 0px !important; /* Menambahkan margin antar item */
+}
+
+/* Menampilkan scrollbar selalu */
+/*.dx-scrollable .dx-scrollable-container {
+    overflow: scroll !important;
+}*/
+
+/* Menonaktifkan efek hover pada scrollbar */
+.dx-scrollable .dx-scrollbar {
+    background-color: #f5f5f5 !important; /* Warna scrollbar normal */
+}
+
+    .dx-scrollable .dx-scrollbar:hover {
+        background-color: #f5f5f5 !important; /* Warna scrollbar saat hover sama dengan warna normal */
+    }
+
+@media (min-width: 768px) { /* Bootstrap's medium size starts at 768px */
+    .text-md-end {
+        text-align: right !important;
+    }
+
+    .w-md-auto {
+        width: auto !important;
+    }
+}
+
+.btn {
+    text-align: center !important;
+}
+
+.dx-texteditor.dx-editor-outlined {
+    background: #fefefe !important;
+    border: 1px solid #236b90 !important;
+}
+
+    .dx-texteditor.dx-editor-outlined.dx-state-readonly {
+        background: #e9ecef !important;
+        /*border: 1px solid #ced4da !important;*/
+    }
+
+.dx-datagrid-summary-item {
+    color: black !important;
+}
+/*.dx-popup-content {
+    font-family: var(--bs-body-font-family) !important;
+    font-size: var(--bs-body-font-size) !important;
+}*/
+
+.dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
+    background-color: #ffff !important; 
+    color: #ffff !important; 
+}
+
+td[role=columnheader] {
+    text-align: center !important;
+    color:black !important;
+       
+}
+/* Style untuk file input */
+input[type="file"] {
+    display: none;
+}
+.custom-file-upload {
+    display: inline-block;
+    padding: 6px 12px;
+    cursor: pointer;
+    background-color: #fff;
+    color: var(--s-card-title);
+    border: 1px solid var(--s-card-title);
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: normal;
+    text-align: center;
+}
+
+    .custom-file-upload:hover {
+        background-color: var(--s-card-title);
+        color: white;
+    }
+
+/* Background header (sudah Anda buat) */
+.dx-datagrid > .dx-datagrid-headers {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* Warna untuk header sticky (fixed) saja */
+.dx-datagrid .dx-datagrid-headers .dx-datagrid-sticky-column,
+.dx-datagrid .dx-datagrid-headers .dx-datagrid-sticky-column-left,
+.dx-datagrid .dx-datagrid-headers .dx-datagrid-sticky-column-right {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* Opsional: kembalikan warna default untuk sticky di area rows (jangan terpengaruh) */
+/*.dx-datagrid .dx-datagrid-rowsview .dx-datagrid-sticky-column,
+.dx-datagrid .dx-datagrid-rowsview .dx-datagrid-sticky-column-left,
+.dx-datagrid .dx-datagrid-rowsview .dx-datagrid-sticky-column-right {
+    background-color: inherit !important;*/ /* atau var(--warna-baris) jika punya */
+/*}*/
+
+
+/* 🔑 Targetkan TEKS HEADER secara langsung */
+.dx-datagrid-headers .dx-datagrid-text-content {
+    color: white !important;
+    fill: white !important; /* untuk ikon SVG (sort/filter) */
+}
+
+/* Jika ada ikon panah sort ↑↓ atau filter, pastikan juga berwarna putih */
+.dx-datagrid-headers .dx-sort-up,
+.dx-datagrid-headers .dx-sort-down,
+.dx-datagrid-headers .dx-sort-none,
+.dx-datagrid-headers .dx-header-filter {
+    color: white !important;
+    fill: white !important;
+}
+
+/* Opsional: jika teks masih tidak berubah, force semua child di header */
+.dx-datagrid-headers .dx-column-indicators * {
+    color: white !important;
+    fill: white !important;
+}
+
+/* 🔷 Background header TreeList */
+/* 🔑 1. Header row utama (TR) */
+.dx-treelist-headers .dx-header-row {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* 🔑 2. Container scroll header (kadang jadi penentu warna) */
+.dx-treelist-headers .dx-treelist-scroll-container {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* 🔑 3. Table header (opsional, untuk safety) */
+.dx-treelist-headers .dx-treelist-table {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* 🔑 4. Jika masih belum, force semua child */
+.dx-treelist-headers * {
+    background-color: var(--s-sidebar-band-bg) !important;
+}
+
+/* 🔷 Teks header kolom (Menu Name, Type, dll.) */
+.dx-treelist-headers .dx-treelist-text-content {
+    color: white !important;
+    fill: white !important;
+}
+
+/* 🔷 Ikon sort & filter di header */
+.dx-treelist-headers .dx-sort-up,
+.dx-treelist-headers .dx-sort-down,
+.dx-treelist-headers .dx-sort-none,
+.dx-treelist-headers .dx-header-filter {
+    color: white !important;
+    fill: white !important;
+}
+
+/* 🔷 Backup: semua teks & ikon di dalam header */
+.dx-treelist-headers .dx-treelist-column-header *,
+.dx-treelist-headers .dx-column-indicators * {
+    color: white !important;
+    fill: white !important;
+}
+
+
+.disabled-link {
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.5; /* Optional: visually grays out the link */
+}

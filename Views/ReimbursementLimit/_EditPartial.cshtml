@@ -1,0 +1,120 @@
+@model MedicalReimbursement.Resources.ReimbursementLimitResource
+
+<div id="popup-edit">
+    @(Html.DevExtreme().Popup()
+      .ID("popup-edit")
+      .Visible(false)
+      .ShowTitle(true)
+      .DragEnabled(true)
+      .ResizeEnabled(true)
+      .Width("680")
+      .Height("400")
+      .ContentTemplate("template-edit"
+      )
+    )
+</div>
+
+@using (Html.DevExtreme().NamedTemplate("template-edit"))
+{
+    <div style="padding:4px;">
+        <form id="formEdit">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="Id" name="Id" />
+            <div class="card border-0 shadow-none">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 mt-1">Fiscal Year*</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().TextBox()
+                                .ID("FiscalYear")
+                                .Name("FiscalYear")
+                                .ShowClearButton(true)
+                                                    .ReadOnly(true)
+                                )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Employee Code*</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().TextBox()
+                            .ID("EmployeeCode")
+                            .Name("EmployeeCode")
+                            .ShowClearButton(true)
+                            .ReadOnly(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Frame Budget</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                            .ID("FrameBudget")
+                            .Name("FrameBudget")
+                            .Format("#,##0.##")
+                                                    .ReadOnly(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Glass Budget</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                            .ID("GlassBudget")
+                            .Name("GlassBudget")
+                            .Format("#,##0.##")
+                                                    .ReadOnly(true)
+                            )
+                        </div>
+                    </div>
+                    @*<div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Yearly Budget</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                            .ID("YearlyBudget")
+                            .Name("YearlyBudget")
+                            .Format("#,##0.##")
+                                                    .ReadOnly(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Remaining Limit</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().NumberBox()
+                            .ID("RemainingLimit")
+                            .Name("RemainingLimit")
+                            .Format("#,##0.##")
+                                                    .ReadOnly(true)
+                            )
+                        </div>
+                    </div>*@
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Last Frame Claim</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().DateBox()
+                            .ID("LastFrameClaim")
+                            .Name("LastFrameClaim")
+                            .DateSerializationFormat("yyyy-MM-dd")
+                            .DisplayFormat("yyyy-MM-dd")
+                            .ReadOnly(true)
+                                                    .ReadOnly(true)
+                            )
+                        </div>
+                    </div>
+                    <div class="form-group row mt-2">
+                        <label class="col-md-3 mt-1">Last Glass Claim</label>
+                        <div class="col-md-9">
+                            @(Html.DevExtreme().DateBox()
+                            .ID("LastGlassClaim")
+                            .Name("LastGlassClaim")
+                            .DateSerializationFormat("yyyy-MM-dd")
+                            .DisplayFormat("yyyy-MM-dd")
+                            .ReadOnly(true)
+                            )
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    </div>
+}

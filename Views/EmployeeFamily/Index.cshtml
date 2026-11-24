@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Employee Family";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+<div id="toolbar" class="grid-toolbar s-Toolbar clearfix" style="position: relative; min-height: 50px;">
+    <div class="tool-group" style="display: inline-block; margin: 0;">
+        <button type="button" class="btn btn-info text-white mx-1" onclick="Search()">Reload Data</button>
+        <a class="btn btn-info mx-1" href="javascript:DownloadExcel('gridContainer','EmployeeFamilyData.xlsx')" data-toggle="tooltip" title="Download">
+            <span class="button-inner text-white"><i class="fa fa-download text-white"></i> Download</span>
+        </a>
+    </div>
+    <div style="position: absolute; right: 0; top: 0;">
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()" data-toggle="tooltip" title="Show/Hide Columns">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+</div>
+
+<div class="row"><div class="col-md-12"></div></div>
+<div class="row">
+    <div class="col-md-12">
+        @(
+                Html.DevExtreme().DataGrid<MedicalReimbursement.Resources.EmployeeFamilyResource>()
+                .ID("gridContainer")
+                .RemoteOperations(true)
+                .Sorting(sorting => sorting.Mode(DevExtreme.AspNet.Mvc.GridSortingMode.Multiple))
+                .FilterRow(filterRow => filterRow.Visible(true).ApplyFilter(DevExtreme.AspNet.Mvc.GridApplyFilterMode.Auto))
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(headerFilter => headerFilter.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager => { pager.Visible(true); pager.DisplayMode(DevExtreme.AspNet.Mvc.GridPagerDisplayMode.Compact); pager.ShowPageSizeSelector(true); pager.AllowedPageSizes(new JS("[20,50,100,'all']")); pager.ShowInfo(true); pager.ShowNavigationButtons(true); })
+                .Scrolling(s => s.ShowScrollbar(DevExtreme.AspNet.Mvc.ShowScrollbarMode.Always))
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(DevExtreme.AspNet.Mvc.SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(false)
+                .ShowBorders(true)
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.EmployeeNo).SortOrder(SortOrder.Asc).SortIndex(0);
+                    columns.AddFor(m => m.EmployeeName);
+                    columns.AddFor(m => m.Name).Caption("Family Name");
+                    columns.AddFor(m => m.RelationName);
+                    columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.CreatedBy).Visible(false);
+                    columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.UpdatedBy).Visible(false);
+                })
+                )
+    </div>
+</div>
+
+
+@section scripts {
+    <script>
+        var EditMode = "";
+        var colStatus = false;
+        var uploadMessages = [];
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";
+            var correction = 130;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/EmployeeFamily/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", {
+                store: myStore,
+                filter: ["MRFlag", "=", true]
+            });
+        }
+
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+        }
+
+
+        function DownloadTemplate() {
+            window.location.href = "/MedicalReimbursement/Employee/DownloadTemplate";
+        }
+    </script>
+}

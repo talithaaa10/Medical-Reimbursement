@@ -1,0 +1,322 @@
+@{
+    ViewData["Title"] = "Receipt File Verification";
+}
+
+<div id="title" class="grid-title mb-3">
+    <div class="title-text">
+        <i class="fa fa-file-invoice text-primary me-2"></i>@ViewData["Title"]
+    </div>
+</div>
+
+<div id="receiptAlert" class="alert alert-success alert-dismissible fade show rounded-0 shadow-none d-none mb-3" role="alert">
+    <div class="d-flex align-items-center">
+        <i id="receiptAlertIcon" class="fa fa-check-circle fa-lg me-2 text-success"></i>
+        <div>
+            <strong id="receiptAlertTitle">Success!</strong>
+            <span id="receiptAlertMessage" class="ms-1">Document receipt successfully verified.</span>
+        </div>
+    </div>
+    <button type="button" class="btn-close shadow-none" onclick="hideReceiptAlert()" aria-label="Close"></button>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold d-block mb-2">Scan QR from printed reimbursement form or enter reimbursement number</label>
+
+    <div class="btn-group mb-2" role="group">
+        <button type="button" id="btnInputMode" class="btn btn-primary px-4 rounded-0 shadow-none" onclick="setVerifyMode('input')">
+            <i class="fa fa-keyboard me-1"></i> Input
+        </button>
+        <button type="button" id="btnScanMode" class="btn btn-outline-primary px-4 rounded-0 shadow-none" onclick="setVerifyMode('scan')">
+            <i class="fa fa-qrcode me-1"></i> Scan QR Using Camera
+        </button>
+    </div>
+
+    <div id="inputMode" class="mt-3" style="display:none;">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="d-flex gap-2" style="width: 400px; max-width: 100%;">
+                <input type="text" id="BarcodeScanner" class="form-control rounded-0 shadow-none" placeholder="Scan barcode or enter reimbursement number..." autocomplete="off" />
+                <button type="button" class="btn btn-primary rounded-0 shadow-none" onclick="searchReimbursement()">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+            <div>
+                <span class="text-muted fw-semibold fs-6">Reimbursement No: </span>
+                <span id="ReimbursementNo" class="text-primary fw-bold fs-5">-</span>
+            </div>
+            <div>
+                <button type="button" id="btnVerifyReceipt" class="btn btn-success fw-bold d-flex align-items-center justify-content-center gap-2 rounded-0 shadow-none px-4 py-2" onclick="SaveVerifyReceipt()">
+                    <i class="fa fa-check-circle fs-5"></i>
+                    <span id="btnVerifyReceiptText">Verify Receipt</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scanMode" class="mt-2" style="display:none;">
+        <div id="reader" class="border bg-light p-2 rounded-0 shadow-none" style="width:350px;"></div>
+        <button type="button" id="btnStopCamera" class="btn btn-outline-danger btn-sm mt-2 rounded-0 shadow-none d-none" onclick="stopCameraScanner()">
+            <i class="fa fa-stop"></i> Stop Scanner
+        </button>
+    </div>
+</div>
+
+<div id="card-body">
+    <div class="row g-4">
+        <div class="col-md-12">
+            <div class="card shadow-none rounded-0">
+                @(Html.DevExtreme().DataGrid()
+                    .ID("gridReceiptFile")
+                    .ShowBorders(true)
+                    .RowAlternationEnabled(true)
+                    .ShowRowLines(true)
+                    .HoverStateEnabled(true)
+                    .ColumnAutoWidth(true)
+                    .Paging(p => p.PageSize(10))
+                    .Columns(columns =>
+                    {
+                        columns.Add().DataField("ReimbursementNo").Caption("Nomor Reimbursement");
+                        columns.Add().DataField("PatientName").Caption("Nama Pasien");
+                        columns.Add().DataField("EmployeeName").Caption("Nama Karyawan");
+                        columns.Add().DataField("InvoiceDate").DataType(GridColumnDataType.Date).Format("yyyy-MM-dd").Caption("Tanggal Kwitansi");
+                    })
+                )
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        var currentReimbursement = null;
+        var html5QrCode = null;
+        var currentPrintUrl = "";
+        var alertTimer = null;
+        function showReceiptAlert(message, isSuccess) {
+            var $alert = $("#receiptAlert");
+            var $icon = $("#receiptAlertIcon");
+            var $title = $("#receiptAlertTitle");
+            var $msg = $("#receiptAlertMessage");
+
+            if (alertTimer) {
+                clearTimeout(alertTimer);
+            }
+
+            if (isSuccess) {
+                $alert.removeClass("alert-danger").addClass("alert-success");
+                $icon.removeClass("fa-times-circle text-danger").addClass("fa-check-circle text-success");
+                $title.text("Success!");
+            } else {
+                $alert.removeClass("alert-success").addClass("alert-danger");
+                $icon.removeClass("fa-check-circle text-success").addClass("fa-times-circle text-danger");
+                $title.text("Error!");
+            }
+
+            $msg.text(message);
+            $alert.removeClass("d-none");
+
+            alertTimer = setTimeout(function () {
+                hideReceiptAlert();
+            }, 5000);
+        }
+
+        function hideReceiptAlert() {
+            $("#receiptAlert").addClass("d-none");
+        }
+
+        function setVerifyMode(mode) {
+            if (mode === 'input') {
+                $("#btnInputMode").removeClass("btn-outline-primary").addClass("btn-primary");
+                $("#btnScanMode").removeClass("btn-primary").addClass("btn-outline-primary");
+                $("#inputMode").show();
+                $("#scanMode").hide();
+                stopCameraScanner();
+                $("#BarcodeScanner").focus();
+            } else {
+                $("#btnScanMode").removeClass("btn-outline-primary").addClass("btn-primary");
+                $("#btnInputMode").removeClass("btn-primary").addClass("btn-outline-primary");
+                $("#inputMode").hide();
+                $("#scanMode").show();
+                startCameraScanner();
+            }
+        }
+
+        function startCameraScanner() {
+            $("#reader").show();
+            $("#btnStopCamera").removeClass("d-none");
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                function (text) {
+                    stopCameraScanner();
+                    $("#BarcodeScanner").val(text);
+                    LoadDataByBarcode(text);
+                },
+                function () {}
+            ).catch(err => {
+                showReceiptAlert("Cannot access camera: " + err, false);
+                stopCameraScanner();
+            });
+        }
+
+        function stopCameraScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    $("#reader").hide();
+                    $("#btnStopCamera").addClass("d-none");
+                }).catch(() => {
+                    $("#reader").hide();
+                    $("#btnStopCamera").addClass("d-none");
+                });
+            } else {
+                $("#reader").hide();
+                $("#btnStopCamera").addClass("d-none");
+            }
+        }
+
+        $("#BarcodeScanner").on("keypress", function (e) {
+            if (e.which === 13) {
+                var val = $(this).val().trim();
+                if (val) LoadDataByBarcode(val);
+            }
+        });
+
+        function searchReimbursement() {
+            var val = $("#BarcodeScanner").val().trim();
+            if (val) LoadDataByBarcode(val);
+        }
+
+        function LoadDataByBarcode(barcode) {
+            if (!barcode) return;
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReceiptFile/GetReceiptDataByBarcode",
+                type: "GET",
+                data: { barcode: barcode }
+            })
+            .done(function (data) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+
+                if (!data) {
+                    showReceiptAlert("Reimbursement data not found.", false);
+                    resetView();
+                    return;
+                }
+
+                currentReimbursement = data;
+                renderReimbursementData(data);
+            })
+            .fail(function (xhr) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                var msg = "Failed to load data.";
+                if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+                else if (xhr.responseText) msg = xhr.responseText;
+                showReceiptAlert(msg, false);
+                resetView();
+            });
+        }
+
+        function renderReimbursementData(data) {
+            $("#ReimbursementNo").text(data.ReimbursementNo || data.reimbursementNo || "-");
+
+            var receiptDate = data.ReceiptFileDate || data.receiptFileDate;
+            if (receiptDate) {
+                $("#btnVerifyReceiptText").text("Re-verify Receipt");
+                $("#btnVerifyReceipt").removeClass("btn-success").addClass("btn-outline-success");
+            } else {
+                $("#btnVerifyReceiptText").text("Verify Receipt");
+                $("#btnVerifyReceipt").removeClass("btn-outline-success").addClass("btn-success");
+            }
+
+            var details = data.Details || data.details || [];
+            var dataGrid = $("#gridReceiptFile").dxDataGrid("instance");
+            if (dataGrid) {
+                dataGrid.option("dataSource", details);
+                dataGrid.refresh();
+            }
+        }
+
+        function SaveVerifyReceipt() {
+            if (!currentReimbursement || !(currentReimbursement.Id || currentReimbursement.id)) {
+                showReceiptAlert("Please scan or enter a reimbursement number first.", false);
+                return;
+            }
+
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/ReceiptFile/VerifyReceipt",
+                type: "POST",
+                data: { id: currentReimbursement.Id || currentReimbursement.id }
+            })
+            .done(function (response) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+
+                var rawStatus = (response && (response.Status || response.status)) || "";
+                var isSuccess = String(rawStatus).trim().toLowerCase() === "success";
+                var messages = (response && (response.Messages || response.messages)) || [];
+                var msgText = (messages.length > 0) ? messages[0] : "";
+
+                if (isSuccess) {
+                    var successMsg = msgText || "Document receipt successfully verified.";
+
+                    showReceiptAlert(successMsg, true);
+
+                    if (typeof CheckUnverifiedRequests === "function") {
+                        CheckUnverifiedRequests();
+                    }
+
+                    resetView();
+                } else {
+                    var errorMsg = msgText || "Failed to verify document receipt.";
+                    showReceiptAlert(errorMsg, false);
+                }
+            })
+            .fail(function (xhr) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                var errorDetail = xhr.responseText || "Failed to verify document receipt.";
+                showReceiptAlert(errorDetail, false);
+            });
+        }
+
+        function resetView() {
+            currentReimbursement = null;
+            currentPrintUrl = "";
+
+            $("#BarcodeScanner").val("");
+            $("#ReimbursementNo").text("-");
+            var dataGrid = $("#gridReceiptFile").dxDataGrid("instance");
+            if (dataGrid) {
+                dataGrid.option("dataSource", []);
+                dataGrid.refresh();
+            }
+            $("#btnVerifyReceiptText").text("Verify Receipt");
+            $("#btnVerifyReceipt").removeClass("btn-outline-success").addClass("btn-success");
+
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            if ($("#inputMode").is(":visible")) {
+                setTimeout(function () {
+                    $("#BarcodeScanner").focus();
+                }, 100);
+            } else if ($("#scanMode").is(":visible")) {
+                startCameraScanner();
+            }
+        }
+
+        $(document).ready(function () {
+            setVerifyMode('input');
+            var urlParams = new URLSearchParams(window.location.search);
+            var barcode = urlParams.get('barcode');
+            if (barcode) {
+                $("#BarcodeScanner").val(barcode);
+                LoadDataByBarcode(barcode);
+            }
+        });
+    </script>
+}

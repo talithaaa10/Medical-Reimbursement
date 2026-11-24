@@ -1,0 +1,59 @@
+﻿@(Html.DevExtreme().Popup()
+    .ID("popup-approval-action")
+    .MaxWidth(400)
+    .MaxHeight(280)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template-approval-action"))
+{
+
+    <form id="formApproval">
+        <input type="hidden" id="ApprovalDocId" name="ApprovalDocId" />
+        <input type="hidden" id="ApprovalDetailId" name="ApprovalDetailId" />
+
+        <div class="card border-0 shadow-none">
+            <div class="card-body">
+                @* <div class="form-group"> *@
+                    <div class="row form-group">
+                        <label class="col-md-3">Function</label>
+                        <div class="col-9">
+                            @(Html.DevExtreme().TextBox()
+                                .ReadOnly(true)
+                                .ID("Function")
+                                .Name("Function")
+                                )
+                        </div>                           
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="form-label">Remark</label>
+                            @(Html.DevExtreme().TextArea()
+                                .ID("Remark")
+                                .Name("Remark")
+                                .Height(100)
+                                )
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-12 col-sm-12">
+                            <button type="button" class="btn btn-success" data-toggle="tooltip" title="Approve" onclick="Approve()">
+                                <span class="button-inner"><i class="fa fa-check text-white"></i> Approve</span>
+                            </button>
+                            <button type="button" class="btn btn-danger" data-toggle="tooltip" title="Reject" onclick="Reject()">
+                                <span class="button-inner"><i class="fa fa-times text-white"></i> Reject</span>
+                            </button>
+                          
+                        </div>
+
+                    </div>
+                @* </div> *@                
+            </div>
+        </div>
+
+    </form>
+}
+

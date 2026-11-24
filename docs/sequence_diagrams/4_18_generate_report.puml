@@ -1,0 +1,43 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam participantPadding 15
+
+mainframe **Generate Reimbursement Request**
+
+actor "HRD Remuneration" as HR
+boundary "Halaman\nRecap / Report" as ReportUI
+control "Proses Report\n& Rekapitulasi" as Control
+entity "Database" as DB
+
+activate HR
+HR -> ReportUI : Mengakses menu Report Administration (Recap / Report)
+activate ReportUI
+ReportUI -> Control : Request data klaim medis approved
+activate Control
+Control -> DB : Query data transaksi klaim approved
+activate DB
+DB --> Control : Return data klaim
+deactivate DB
+Control --> ReportUI : Menampilkan tabel pratinjau klaim & filter periode
+deactivate Control
+
+HR -> ReportUI : Menentukan rentang tanggal cutoff & klik "Download Excel"
+ReportUI -> Control : Request export data by periode tanggal
+activate Control
+Control -> DB : Query data transaksi sesuai filter rentang tanggal
+activate DB
+DB --> Control : Return data transaksi periode
+deactivate DB
+
+Control -> Control : Memproses dan men-generate file spreadsheet Excel
+Control --> ReportUI : Mengirimkan berkas file Excel laporan
+deactivate Control
+
+ReportUI -> HR : Proses unduh file Excel selesai (Siap untuk payroll gaji)
+deactivate ReportUI
+deactivate HR
+@enduml

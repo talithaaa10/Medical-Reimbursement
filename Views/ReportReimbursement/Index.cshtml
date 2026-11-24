@@ -1,0 +1,206 @@
+@inject MedicalReimbursement.Services.RoleService roleService
+@using MedicalReimbursement.Models
+@{
+    ViewData["Title"] = "Report Reimbursement";
+}
+
+<div id="title" class="grid-title mb-2">
+    <div class="title-text">
+        <i class="fa text-primary me-2"></i>@ViewData["Title"]
+    </div>
+</div>
+
+<div id="toolbar" class="grid-toolbar d-flex flex-wrap justify-content-between align-items-center w-100 gap-2 p-2 bg-light border mb-2" style="min-height: 50px;">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="fw-semibold text-muted">Receipt File Date:</span>
+        <div style="width: 150px;">
+            @(Html.DevExtreme().DateBox()
+                        .ID("startDate")
+                        .Type(DateBoxType.Date)
+                        .DisplayFormat("yyyy-MM-dd")
+                        .Placeholder("Start Date")
+                        )
+        </div>
+        <span>to</span>
+        <div style="width: 150px;">
+            @(Html.DevExtreme().DateBox()
+                        .ID("endDate")
+                        .Type(DateBoxType.Date)
+                        .DisplayFormat("yyyy-MM-dd")
+                        .Placeholder("End Date")
+                        )
+        </div>
+        <button type="button" class="btn btn-primary rounded-0 shadow-none" onclick="SearchReport()">
+            <i class="fa fa-filter me-1"></i> Filter
+        </button>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success rounded-0 shadow-none fw-bold" onclick="DownloadReportExcel()">
+            <i class="fa fa-file-excel me-1"></i> Download Report
+        </button>
+        <button type="button" class="btn btn-info text-white rounded-0 shadow-none" onclick="SearchReport()">
+            <i class="fa fa-sync-alt me-1"></i> Reload Data
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        @(Html.DevExtreme().DataGrid<ReimbursementReportItem>()
+                .ID("gridReport")
+                .ShowBorders(true)
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(false)
+                .RemoteOperations(false)
+                .Scrolling(s => s.ShowScrollbar(ShowScrollbarMode.Always))
+                .Paging(p => p.PageSize(20))
+                .Pager(pager =>
+                {
+                    pager.Visible(true);
+                    pager.DisplayMode(GridPagerDisplayMode.Compact);
+                    pager.ShowPageSizeSelector(true);
+                    pager.AllowedPageSizes(new JS("[20, 50, 100, 'all']"));
+                    pager.ShowInfo(true);
+                    pager.ShowNavigationButtons(true);
+                })
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.ReceiptDate)
+                    .Caption("Receipt Date")
+                    .Format("yyyy-MM-dd")
+                    .Alignment(HorizontalAlignment.Center)
+                    .Width(120);
+
+                    columns.AddFor(m => m.EmployeeCode).Caption("NIK").Width(110);
+                    columns.AddFor(m => m.EmployeeName).Caption("Employee");
+                    columns.AddFor(m => m.Division).Caption("Division").Width(140);
+                    columns.AddFor(m => m.PatientName).Caption("Patient Name").Width(150);
+                    columns.AddFor(m => m.CostCode).Caption("Cost Code").Width(100);
+
+                    columns.AddFor(m => m.Nominal)
+                    .Caption("Nominal")
+                    .Format("#,##0.00")
+                    .Alignment(HorizontalAlignment.Right)
+                    .Width(130)
+                    .CssClass("fw-bold text-dark");
+                })
+                .Summary(s => s.TotalItems(items =>
+                {
+                    items.AddFor(m => m.Nominal).SummaryType(SummaryType.Sum).ValueFormat("#,##0.00");
+                }))
+                )
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            let gridName = "gridReport";
+            var correction = 130;
+            adjustGridHeight(correction, gridName);
+            window.onresize = function () {
+                adjustGridHeight(correction, gridName);
+            };
+
+            initCutoffDates();
+            SearchReport();
+        });
+
+        function adjustGridHeight(correction, gridName) {
+            if (typeof UpdateHeight === "function") {
+                UpdateHeight(correction, gridName);
+            } else {
+                var gridElement = $("#" + gridName);
+                if (gridElement.length && gridElement.dxDataGrid("instance")) {
+                    var windowHeight = $(window).height();
+                    var gridTop = gridElement.offset().top;
+                    var calculatedHeight = windowHeight - gridTop - 30;
+                    if (calculatedHeight > 300) {
+                        gridElement.dxDataGrid("instance").option("height", calculatedHeight);
+                    }
+                }
+            }
+        }
+
+        function initCutoffDates() {
+            var now = new Date();
+            var currentYear = now.getFullYear();
+            var currentMonth = now.getMonth();
+            var currentDate = now.getDate();
+
+            var startCutoff, endCutoff;
+
+            if (currentDate >= 6) {
+                startCutoff = new Date(currentYear, currentMonth, 6);
+                endCutoff = new Date(currentYear, currentMonth + 1, 5);
+            } else {
+                startCutoff = new Date(currentYear, currentMonth - 1, 6);
+                endCutoff = new Date(currentYear, currentMonth, 5);
+            }
+
+            $("#startDate").dxDateBox("instance").option("value", startCutoff);
+            $("#endDate").dxDateBox("instance").option("value", endCutoff);
+        }
+
+        function formatDate(dateObj) {
+            if (!dateObj) return "";
+            var d = new Date(dateObj);
+            var month = '' + (d.getMonth() + 1);
+            var day = '' + d.getDate();
+            var year = d.getFullYear();
+
+            if (month.length < 2) month = '0' + month;
+            if (day.length < 2) day = '0' + day;
+
+            return [year, month, day].join('-');
+        }
+
+        function getFilterParams() {
+            var start = $("#startDate").dxDateBox("instance").option("value");
+            var end = $("#endDate").dxDateBox("instance").option("value");
+
+            return {
+                startDate: formatDate(start),
+                endDate: formatDate(end)
+            };
+        }
+
+        function SearchReport() {
+            var params = getFilterParams();
+
+            if (!params.startDate || !params.endDate) {
+                alert("Silakan tentukan rentang tanggal Receipt File.");
+                return;
+            }
+
+            var store = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/ReportReimbursement/GetReportData",
+                loadParams: params,
+                loadMode: "raw",
+                cacheRawData: false
+            });
+
+            var grid = $("#gridReport").dxDataGrid("instance");
+            if (grid) {
+                grid.option("dataSource", store);
+            }
+        }
+
+        function DownloadReportExcel() {
+            var params = getFilterParams();
+
+            if (!params.startDate || !params.endDate) {
+                alert("Silakan tentukan rentang tanggal Receipt File.");
+                return;
+            }
+
+            var downloadUrl = "/MedicalReimbursement/ReportReimbursement/DownloadExcelReport?startDate=" +
+                              encodeURIComponent(params.startDate) + "&endDate=" + encodeURIComponent(params.endDate);
+            window.location.href = downloadUrl;
+        }
+    </script>
+}

@@ -1,0 +1,441 @@
+﻿@{
+    ViewData["Title"] = "Medical Provider";
+}
+
+<div id="title" class="grid-title">
+    <div class="title-text">
+        @ViewData["Title"]
+    </div>
+</div>
+<div div id="toolbar" class="grid-toolbar s-Toolbar clearfix d-flex flex-wrap justify-content-between align-items-center w-100 gap-2 p-2" style="position: relative; min-height: 50px;">
+    <div class="tool-group d-flex flex-wrap gap-1 m-0">
+        <button type="button" class="btn btn-success mx-1" data-toggle="tooltip" title="Add New" onclick="Add()">
+            <span class="button-inner"><i class="fa fa-plus-circle text-white"></i> Add</span>
+        </button>
+
+        <button type="button" class="btn btn-warning mx-1" onclick="Update()" data-toggle="tooltip" title="Detail">
+            <span class="button-inner text-white"><i class="fa fa-pencil-alt text-white"></i> Detail</span>
+        </button>
+
+        <a class="btn btn-danger mx-1" href="javascript:Delete()" data-toggle="tooltip" title="Delete">
+            <span class="button-inner"><i class="fa fa-trash text-white"></i> Delete</span>
+        </a>
+        <button type="button" class="btn btn-info mx-1" data-toggle="tooltip" title="Upload" onclick="UploadFile()">
+            <span class="button-inner"><i class="fa fa-upload text-white"></i> Upload</span>
+        </button>
+       
+    </div>
+    <div class="d-flex flex-wrap gap-1 m-0 ms-auto">
+        <a class="btn btn-info mx-1" href="javascript:DownloadExcel('gridContainer','CommonMaster.xlsx')" data-toggle="tooltip" title="Download">
+            <span class="button-inner text-white"><i class="fa fa-download text-white"></i> Download</span>
+        </a>
+        <button type="button" class="btn btn-info text-white" onclick="Search()">Reload Data</button>
+        <button type="button" class="btn btn-info text-white" onclick="ShowHide()" data-toggle="tooltip" title="Show/Hide Columns">
+            <i class="fa fa-eye"></i>
+        </button>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+        @(
+                Html.DevExtreme().DataGrid<MedicalProviderResource>()
+                .ID("gridContainer")
+                .Sorting(sorting => sorting.Mode(GridSortingMode.Multiple))
+                .FilterRow(filterRow => filterRow
+                .Visible(true)
+                .ApplyFilter(GridApplyFilterMode.Auto)
+                )
+                .RowAlternationEnabled(true)
+                .ShowRowLines(true)
+                .HeaderFilter(headerFilter => headerFilter.Visible(true))
+                .Paging(paging => paging.PageSize(20))
+                .Pager(pager =>
+                {
+                    pager.Visible(true);
+                    pager.DisplayMode(GridPagerDisplayMode.Compact);
+                    pager.ShowPageSizeSelector(true);
+                    pager.AllowedPageSizes(new JS("[20, 50,100, 'all']"));
+                    pager.ShowInfo(true);
+                    pager.ShowNavigationButtons(true);
+                })
+                .Scrolling(s => s.ShowScrollbar(ShowScrollbarMode.Always))
+                .RemoteOperations(true)
+                .FocusedRowEnabled(true)
+                .Selection(s => s.Mode(SelectionMode.Single))
+                .ColumnAutoWidth(true)
+                .WordWrapEnabled(true)
+                .ShowBorders(true)
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Id).Visible(false);
+                    columns.AddFor(m => m.Name).SortOrder(SortOrder.Asc);
+                    columns.AddFor(m => m.Address);                
+                    columns.AddFor(m => m.ContactNumber);                
+                    columns.AddFor(m => m.ContactName);                
+                    columns.AddFor(m => m.DateCreated).Format("yyyy-MM-dd HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.CreatedBy).Visible(false);
+                    columns.AddFor(m => m.DateUpdated).Format("yyyy-MM-dd  HH:mm:ss").Visible(false);
+                    columns.AddFor(m => m.UpdatedBy).Visible(false);
+
+                })
+                )
+
+
+    </div>
+</div>
+<partial name="_Editpartial" />
+
+@(Html.DevExtreme().Popup()
+  .ID("popup-upload")
+    .MaxWidth(900)
+    .MaxHeight(600)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+    .ContentTemplate(new TemplateName("template-upload"))
+    )
+
+@using (Html.DevExtreme().NamedTemplate("template-upload"))
+{
+    <div class="d-flex flex-column" style="height: 100%;">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <label for="file" class="custom-file-upload">
+                    <i class="fa fa-cloud-upload"></i> Choose File
+                </label>
+                <input type="file" id="file" accept=".xlsx,.xls" onchange="setFileName()" />
+                <span id="file-name" style="margin-left: 10px;">No file chosen</span>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-9">
+                @(Html.DevExtreme()
+                            .Button()
+                            .ID("buttonUpload")
+                            .Text("Upload")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Contained)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-upload")
+                            .OnClick("uploadFile")
+                            )
+                @(Html.DevExtreme()
+                            .Button().Text("Download Log")
+                            .StylingMode(DevExtreme.AspNet.Mvc.ButtonStylingMode.Outlined)
+                            .Type(DevExtreme.AspNet.Mvc.ButtonType.Default)
+                            .Icon("fa fa-download")
+                            .OnClick("function() { DownloadExcel('gridMessage','Upload Employee Yearly Budget Log.xlsx'); }")
+                            )
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-1 flex-grow-1 d-flex">
+            @(Html.DevExtreme().DataGrid()
+                    .ID("gridMessage")
+                    .KeyExpr("id")
+                    .Sorting(sorting => sorting.Mode(DevExtreme.AspNet.Mvc.GridSortingMode.Multiple))
+                    .FilterRow(filterRow => filterRow.Visible(false).ApplyFilter(DevExtreme.AspNet.Mvc.GridApplyFilterMode.Auto))
+                    .RowAlternationEnabled(true)
+                    .ShowRowLines(true)
+                    .HeaderFilter(headerFilter => headerFilter.Visible(false))
+                    .Paging(paging => paging.PageSize(10))
+                    .Pager(pager =>
+                    {
+                        pager.Visible(true);
+                        pager.DisplayMode(DevExtreme.AspNet.Mvc.GridPagerDisplayMode.Compact);
+                        pager.ShowPageSizeSelector(true);
+                        pager.AllowedPageSizes(new JS("[10]"));
+                        pager.ShowInfo(true);
+                        pager.ShowNavigationButtons(true);
+                    })
+                    .RemoteOperations(false)
+                    .FocusedRowEnabled(true)
+                    .Selection(s => s.Mode(DevExtreme.AspNet.Mvc.SelectionMode.Single))
+                    .ColumnAutoWidth(true)
+                    .ShowBorders(true)
+                    .Columns(columns =>
+                    {
+                        columns.Add().DataField("message").Caption("Upload Result");
+                    })
+                    .Height("100%")
+                    )
+    </div>
+</div>
+}
+
+@section scripts
+{
+
+    <script>
+        var EditMode = "";
+        var colStatus = false;
+        var mode = "";
+
+        String.prototype.toProperCase = function () {
+            return this.replace(/\w\S*/g, function (txt) { return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase(); });
+        };
+
+        $(document).ready(function () {
+            let gridName = "gridContainer";            
+            var correction = 130;
+            window.onresize = function () {
+                UpdateHeight(correction, gridName);
+            };
+            UpdateHeight(correction, gridName);
+            Search();
+        });
+
+        function Search() {
+            var myStore = DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/MedicalReimbursement/MedicalProvider/GetList",
+            });
+            $("#gridContainer").dxDataGrid("instance").option("dataSource", myStore);
+        }        
+
+        function ShowHide() {
+            if (colStatus == false) {
+                colStatus = true;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", true);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", true);
+            } else {
+                colStatus = false;
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateCreated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("CreatedBy", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("DateUpdated", "visible", false);
+                $("#gridContainer").dxDataGrid("instance").columnOption("UpdatedBy", "visible", false);
+            }
+        }
+
+        function Add() {            
+            EditMode = "Create";
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({
+                title: "Add Cost Code",
+                contentTemplate: $("#template-edit"),
+            });
+            popup.show();
+            $("#Id").val("");
+            $("#Name").dxTextBox("instance").option('value', null);
+            $('#Address').dxTextBox('instance').option('value', null);
+            $('#ContactName').dxTextBox('instance').option('value', null);
+            $('#ContactNumber').dxTextBox('instance').option('value', null);
+        }
+
+        function Update() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                DevExpress.ui.notify("Please select the data", "error", 3000);
+                return;
+            }
+            
+            var id = data.Id;
+            EditMode = "Update";
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.option({
+                title: "Update Cost Code",
+                contentTemplate: $("#template-edit"),
+            });
+            popup.show();
+
+            $.ajax({
+                url: "/MedicalReimbursement/MedicalProvider/Get",
+                type: "GET",
+                contentType: "application/json;charset=UTF-8",
+                dataType: "json",
+                data: { Id: id },
+                success: function (data) {
+                    if (data != "") {
+                        $("#Id").val(data.Id);
+                        $('#Name').dxTextBox('instance').option('value', data.Name);
+                        $('#Address').dxTextBox('instance').option('value', data.Address);
+                        $('#ContactName').dxTextBox('instance').option('value', data.ContactName);
+                        $('#ContactNumber').dxTextBox('instance').option('value', data.ContactNumber);
+                    } else {
+                        DevExpress.ui.notify('Error: ' + data.message, "error", 3000);
+                    }
+                }
+            });
+        }
+
+        function CloseEditDialog() {
+            const popup = $("#popup-edit").dxPopup("instance");
+            popup.hide();
+        }        
+
+        function SaveData() {
+            if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().show();
+
+            var formData = new FormData();
+            var form = $("#formEdit");
+            $.each(form.serializeArray(), function (key, input) {
+                formData.append(input.name, input.value);
+            });
+
+            $.ajax({
+                url: "/MedicalReimbursement/MedicalProvider/" + EditMode,
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+            .done(function (res) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                if (res.Status == "Success") {
+                    $("#popup-edit").dxPopup("instance").hide();
+                    Search();
+                    DevExpress.ui.notify("Data saved with success", "success", 3000);
+                } else {
+                    var message = "";
+                    var no = 1;
+                    for (var key in res.Messages) {
+                        message += no + ". " + res.Messages[key] + "<br/>";
+                        no++;
+                    }
+                    DevExpress.ui.notify(message, "error", 3000);
+                }
+            })
+            .fail(function (xhr, status, error) {
+                if (typeof getLoadPanelInstance === "function") getLoadPanelInstance().hide();
+                DevExpress.ui.notify(error + ", " + xhr.responseText, "error", 3000);
+            });
+        }
+
+        function Delete() {
+            var dataGrid = $("#gridContainer").dxDataGrid("instance");
+            var selectedRowsData = dataGrid.getSelectedRowsData();
+            var data = selectedRowsData[0];
+
+            if (data == null) {
+                DevExpress.ui.notify("Please select data to delete", "error", 3000);
+                return;
+            }
+            
+            var id = data.Id;
+            var result = ConfirmDelete();
+            result.show().done(function (dialogResult) {
+                if (dialogResult) {
+                    $.post("/MedicalReimbursement/MedicalProvider/Delete", { id: id })
+                    .done(function (res) {
+                        if (res.Status == "Success") {  
+                            DevExpress.ui.notify("Data deleted with success", "success", 3000);
+                        } else {
+                            var message = "";
+                            var no = 1;
+                            for (var key in res.Messages) {
+                                message += no + ". " + res.Messages[key] + "<br/>";
+                                no++;
+                            }
+                            DevExpress.ui.notify(message, "error", 3000);
+                        }
+                        Search();
+                    })
+                    .fail(function (xhr, status, error) {
+                        DevExpress.ui.notify(error + ", " + xhr.responseText, "error", 3000);
+                    });
+                }
+            });
+        }
+
+        function UploadFile() {
+            try {
+                var popup = $("#popup-upload").dxPopup("instance");
+
+                popup.option("title", "Upload Medical Provider");
+                popup.show();
+                setTimeout(function () {
+                    $('#file').val('');
+                    $('#file-name').text('No file chosen');
+
+                    var gridElement = $("#gridMessage");
+                    if (gridElement.length > 0) {
+                        var grid = gridElement.dxDataGrid("instance");
+                        if (grid) {
+                            grid.option("dataSource", []);
+                        }
+                    }
+                }, 150);
+
+            } catch (error) {
+                alert("Gagal buka popup! Error: " + error.message);
+                console.error("Detail Error:", error);
+            }
+        }
+
+        function setFileName() {
+            var input = document.getElementById('file');
+            var fileName = input.files[0] ? input.files[0].name : 'No file chosen';
+            document.getElementById('file-name').textContent = fileName;
+        }
+
+        function uploadFile() {
+            var fileInput = $('#file')[0];
+            if (!fileInput || fileInput.files.length === 0) {
+                DevExpress.ui.notify("Tolong pilih file Excel-nya dulu ya!", "error", 3000);
+                return;
+            }
+
+            if (typeof getLoadPanelInstance === "function") {
+                getLoadPanelInstance().show();
+            }
+
+            $("#file").prop("disabled", true);
+            var btnUpload = $("#buttonUpload").dxButton("instance");
+            if (btnUpload) {
+                btnUpload.option("disabled", true);
+            }
+
+            var formData = new FormData();
+            var files = fileInput.files[0];
+            formData.append('file', files);
+
+            $.ajax({
+                url: '/MedicalReimbursement/MedicalProvider/SubmitUploadMedicalProvider',
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false
+            })
+            .done(function (res) {
+                var grid = $("#gridMessage").dxDataGrid("instance");
+                if (grid && res.Messages) {
+                    var gridData = res.Messages.map(function (message, index) {
+                        return { id: index + 1, message: message };
+                    });
+                    grid.option("dataSource", gridData);
+                }
+
+                if (res.Status == "Success") {
+                    DevExpress.ui.notify("Upload completed successfully", "success", 3000);
+                } else {
+                    DevExpress.ui.notify("Upload completed with errors. Check the log below.", "warning", 5000);
+                }
+                Search();
+            })
+            .fail(function (xhr, status, error) {
+                DevExpress.ui.notify("An error occurred during upload: " + error, "error", 5000);
+            })
+            .always(function () {
+                $("#file").prop("disabled", false);
+                if (btnUpload) {
+                    btnUpload.option("disabled", false);
+                }
+                if (typeof getLoadPanelInstance === "function") {
+                    getLoadPanelInstance().hide();
+                }
+            });
+        }
+    </script>
+
+}

@@ -1,0 +1,56 @@
+@using MedicalReimbursement.Resources
+@(Html.DevExtreme().Popup()
+    .ID("popup-warehouse")
+    .MaxWidth(700)
+    .MaxHeight(400)
+    .ShowTitle(true)
+    .DragEnabled(true)
+    .HideOnOutsideClick(false)
+    .ShowCloseButton(true)
+)
+
+@using (Html.DevExtreme().NamedTemplate("template-warehouse"))
+{
+
+    <div class="col-md-12 mt-2">
+        @(
+            Html.DevExtreme().DataGrid<UserWarehouseResource>()
+            .ID("grid-warehouse")
+            .DataSource(ds => ds.Mvc()
+            .Area("MedicalReimbursement").Controller("User")
+            .LoadAction("GetUserWarehouse")
+            .LoadParams(new { UserId = new JS("GetUserId") })
+            .UpdateAction("UpdateUserWarehouse")
+            .Key("Id")
+            )
+            .KeyExpr("Id")
+            .SearchPanel(seachPanel => seachPanel
+            .Visible(false)
+            .Width(210)
+            )
+            .HeaderFilter(headerFilter => headerFilter.Visible(false).Search(s => s.Enabled(true)))
+            .Selection(s => s
+            .Mode(SelectionMode.Single)
+            )
+            .ColumnChooser(cc => cc.Enabled(false))
+            .ColumnAutoWidth(true)
+            .WordWrapEnabled(true)
+            .ShowBorders(true)
+            .ShowRowLines(true)
+            .Editing(editing => editing
+            .Mode(GridEditMode.Cell)
+            .AllowAdding(false)
+            .AllowUpdating(true)
+            .AllowDeleting(false)
+            )
+            .Columns(columns =>
+            {
+                columns.AddFor(m => m.Id).Visible(false);                
+                columns.AddFor(m => m.Warehouse).AllowEditing(false).SortOrder(SortOrder.Asc).SortIndex(1);
+                columns.AddFor(m => m.HasAccess);
+            })
+            .FocusedRowEnabled(true)
+            )
+    </div>
+    
+} 
