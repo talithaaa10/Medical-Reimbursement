@@ -22,6 +22,7 @@ namespace MedicalReimbursement.Services
         public List<GuaranteeLetterListResource> GetList(string userId = null)
         {
             var query = db.GuaranteeLetters
+                .AsNoTracking()
                 .Include(g => g.Employee)
                     .ThenInclude(e => e.Department)
                 .AsQueryable();

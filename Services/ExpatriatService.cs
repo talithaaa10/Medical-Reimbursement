@@ -25,8 +25,7 @@ namespace MedicalReimbursement.Services
         {
             var data = db.GetQuery<Expatriat>()
                  .Project()
-                 .To<ExpatriatResource>()
-                 .ToList();
+                 .To<ExpatriatResource>();
             return DataSourceLoader.Load(data, loadOptions);
         }
         public object GetLookup(DataSourceLoadOptions loadOptions)

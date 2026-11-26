@@ -34,10 +34,7 @@ namespace MedicalReimbursement.Services
                          .Project().To<ReimbursementLimitResource>()
                          .ToList();
 
-            foreach (var item in data)
-            {
-                EnrichGlassesAndBudgetInfo(item);
-            }
+            EnrichGlassesAndBudgetInfoBatch(data);
             return DataSourceLoader.Load(data, loadOptions);
         }
 
@@ -162,6 +159,111 @@ namespace MedicalReimbursement.Services
             if (cleanCode == "G") return GlassesClaimType.Lens;
 
             return GlassesClaimType.None;
+        }
+
+        private void EnrichGlassesAndBudgetInfoBatch(List<ReimbursementLimitResource> items)
+        {
+            if (items == null || items.Count == 0) return;
+
+            var employeeIds = items
+                .Where(x => x.EmployeeId.HasValue && x.EmployeeId.Value != Guid.Empty)
+                .Select(x => x.EmployeeId.Value)
+                .Distinct()
+                .ToList();
+
+            if (employeeIds.Count == 0) return;
+
+            var employeeBudgets = db.GetQuery<Employee>()
+                .Where(e => employeeIds.Contains(e.Id))
+                .Select(e => new { e.Id, e.YearlyBudget })
+                .ToDictionary(e => e.Id, e => e.YearlyBudget);
+
+            var glassesConfig = db.GetQuery<GlassesBenefitConfig>()
+                .Where(x => x.IsActive)
+                .Select(x => new { x.FrameLimit, x.LensLimit, x.FramePeriodYears, x.LensPeriodYears })
+                .FirstOrDefault();
+
+            decimal initialFrameBudget = glassesConfig?.FrameLimit ?? 0;
+            decimal initialGlassBudget = glassesConfig?.LensLimit ?? 0;
+            int frameYears = glassesConfig?.FramePeriodYears ?? 2;
+            int lensYears = glassesConfig?.LensPeriodYears ?? 1;
+
+            var allApprovedClaims = db.GetQuery<ReimbursementDetail>()
+                .Where(x => x.Reimbursement.EmployeeId.HasValue
+                         && employeeIds.Contains(x.Reimbursement.EmployeeId.Value)
+                         && x.VerificationStatus == "Approved"
+                         && x.CostCode != null)
+                .Select(x => new
+                {
+                    EmployeeId = x.Reimbursement.EmployeeId.Value,
+                    x.InvoiceDate,
+                    Code = x.CostCode.Code ?? "",
+                    Description = x.CostCode.Description ?? "",
+                    Amount = x.ApprovedAmount ?? x.Amount
+                })
+                .ToList()
+                .Select(x => new
+                {
+                    x.EmployeeId,
+                    x.InvoiceDate,
+                    Type = GetGlassesClaimType(x.Code, x.Description),
+                    x.Amount
+                })
+                .Where(x => x.Type != GlassesClaimType.None)
+                .GroupBy(x => x.EmployeeId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            DateTime activeFramePeriodStart = DateTime.Now.AddYears(-frameYears);
+            DateTime activeLensPeriodStart = DateTime.Now.AddYears(-lensYears);
+
+            foreach (var res in items)
+            {
+                if (!res.EmployeeId.HasValue || res.EmployeeId.Value == Guid.Empty) continue;
+                var empId = res.EmployeeId.Value;
+
+                res.YearlyBudget = employeeBudgets.TryGetValue(empId, out var yb) ? yb : 0;
+
+                if (!allApprovedClaims.TryGetValue(empId, out var empClaims) || empClaims.Count == 0)
+                {
+                    res.LastFrameClaim = null;
+                    res.FrameBudget = initialFrameBudget;
+                    res.LastGlassClaim = null;
+                    res.GlassBudget = initialGlassBudget;
+                    continue;
+                }
+
+                var frameClaims = empClaims.Where(x => x.Type == GlassesClaimType.Frame)
+                    .OrderByDescending(x => x.InvoiceDate)
+                    .ToList();
+
+                res.LastFrameClaim = frameClaims.Count > 0 ? (DateTime?)frameClaims[0].InvoiceDate : null;
+                if (res.LastFrameClaim.HasValue && res.LastFrameClaim.Value > activeFramePeriodStart)
+                {
+                    var consumedFrame = frameClaims.Where(x => x.InvoiceDate > activeFramePeriodStart).Sum(x => x.Amount);
+                    var remainingFrame = initialFrameBudget - consumedFrame;
+                    res.FrameBudget = remainingFrame > 0 ? remainingFrame : 0;
+                }
+                else
+                {
+                    res.FrameBudget = initialFrameBudget;
+                }
+
+                var glassClaims = empClaims.Where(x => x.Type == GlassesClaimType.Lens)
+                    .OrderByDescending(x => x.InvoiceDate)
+                    .ToList();
+
+                res.LastGlassClaim = glassClaims.Count > 0 ? (DateTime?)glassClaims[0].InvoiceDate : null;
+                if (res.LastGlassClaim.HasValue && res.LastGlassClaim.Value > activeLensPeriodStart)
+                {
+                    var consumedGlass = glassClaims.Where(x => x.InvoiceDate > activeLensPeriodStart).Sum(x => x.Amount);
+                    var remainingGlass = initialGlassBudget - consumedGlass;
+                    res.GlassBudget = remainingGlass > 0 ? remainingGlass : 0;
+                }
+                else
+                {
+                    res.GlassBudget = initialGlassBudget;
+                }
+            }
         }
 
         private void EnrichGlassesAndBudgetInfo(ReimbursementLimitResource res)

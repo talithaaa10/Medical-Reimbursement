@@ -47,6 +47,7 @@ namespace MedicalReimbursement.Services
 
             // 1. Ambil seluruh data detail reimbursement dalam rentang tanggal
             var rawDetails = db.ReimbursementDetail
+                .AsNoTracking()
                 .Include(d => d.Reimbursement)
                     .ThenInclude(r => r.Employee)
                         .ThenInclude(e => e.Division)

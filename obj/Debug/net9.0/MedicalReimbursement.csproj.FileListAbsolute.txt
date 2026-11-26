@@ -398,3 +398,4 @@ D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\obj\Debug\
 D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\obj\Debug\net9.0\compressed\45b3kkj7d0-{0}-gj198gr4fy-gj198gr4fy.gz
 D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\obj\Debug\net9.0\compressed\eqlrlfx2lb-{0}-gj198gr4fy-gj198gr4fy.gz
 D:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\obj\Debug\net9.0\swae.build.ex.cache
+d:\dokumen kuliah\semester7\MedicalReimbursement\MedicalReimbursement\obj\Debug\net9.0\MedicalReimbursement.sourcelink.json

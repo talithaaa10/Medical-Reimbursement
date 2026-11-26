@@ -50,8 +50,7 @@ namespace MedicalReimbursement.Services
 
             var data = query
                  .Project()
-                 .To<EmployeeResource>()
-                 .ToList();
+                 .To<EmployeeResource>();
             return DataSourceLoader.Load(data, loadOptions);
         }
         public object GetLookup(DataSourceLoadOptions loadOptions)

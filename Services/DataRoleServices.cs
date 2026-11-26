@@ -37,13 +37,14 @@ namespace MedicalReimbursement.Services
                 return new UserRoleInfo { RoleType = "admin" };
 
             var user = _db.User
+                .AsNoTracking()
                 .Include(u => u.Role)
                 .FirstOrDefault(u => u.Id == userGuid && !u.IsDeleted);
             if (user?.Role != null && (user.Role.SuperUser || string.Equals(user.Role.Name, "Administrator", StringComparison.OrdinalIgnoreCase)))
                 return new UserRoleInfo { RoleType = "admin" };
 
             // Filter berdasarkan UserId DAN Module
-            var dataRole = _db.DataRole.FirstOrDefault(x => x.UserId == userGuid && x.Module == ModuleName && !x.IsDeleted);
+            var dataRole = _db.DataRole.AsNoTracking().FirstOrDefault(x => x.UserId == userGuid && x.Module == ModuleName && !x.IsDeleted);
 
             if (dataRole == null)
             {

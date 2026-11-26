@@ -457,83 +457,89 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
             db.SaveChanges();
 
             // 5. Seed Grade
-            var gradeDefs = new (string Name, string Classification, string CodeCl)[]
+            var gradeDefs = new (Guid Id, string Name, bool IsDeleted, DateTime? DateCreated, DateTime? DateUpdated, string CreatedBy, string UpdatedBy, string Classification, string CodeCl)[]
             {
-                // s1-s8 -> staff -> ST
-                ("S1", "Staff", "ST"),
-                ("S2", "Staff", "ST"),
-                ("S3", "Staff", "ST"),
-                ("S4", "Staff", "ST"),
-                ("S5", "Staff", "ST"),
-                ("S6", "Staff", "ST"),
-                ("S7", "Staff", "ST"),
-                ("S8", "Staff", "ST"),
-
-                // f1-f8 -> staff -> ST
-                ("F1", "Staff", "ST"),
-                ("F2", "Staff", "ST"),
-                ("F3", "Staff", "ST"),
-                ("F4", "Staff", "ST"),
-                ("F5", "Staff", "ST"),
-                ("F6", "Staff", "ST"),
-                ("F7", "Staff", "ST"),
-                ("F8", "Staff", "ST"),
-
-                // m1-m3 -> manajer dept -> M
-                ("M1", "Manajer Dept", "M"),
-                ("M2", "Manajer Dept", "M"),
-                ("M3", "Manajer Dept", "M"),
-
-                // eo -> manajer -> eo
-                ("EO", "Manajer", "eo"),
-
-                // dir -> directure -> dir
-                ("DIR", "Directure", "dir"),
-
-                // expt -> exptriat -> EXPT
-                ("EXPT", "Expatriat", "EXPT")
+                (Guid.Parse("B3BE094D-C457-4B43-97F4-06A403C6EE0C"), "F4 - Group Head", false, DateTime.Parse("2026-03-18 08:12:17.3748956"), DateTime.Parse("2026-05-12 10:16:53.7443586"), "System", "", "Staff", "ST"),
+                (Guid.Parse("31A60DBC-D9B7-423A-BE6F-07AB3E77DA2C"), "S1 - Staff", false, DateTime.Parse("2026-03-18 08:12:20.3851384"), DateTime.Parse("2026-05-12 10:17:11.2293319"), "System", "", "Staff", "ST"),
+                (Guid.Parse("172219EC-B8A7-4C1B-86BB-10F62EED6C26"), "M3 - Advisor", false, DateTime.Parse("2026-03-18 08:12:19.7780153"), DateTime.Parse("2026-05-12 10:27:41.5496667"), "System", "", "GM", "M"),
+                (Guid.Parse("10168E57-B8A3-4FA7-B2CC-33009B557349"), "VPD - Vice President Director", false, DateTime.Parse("2026-10-02 22:00:05.0493356"), DateTime.Parse("2026-11-06 15:42:33.3254528"), "System", "", "VPD", "VPD"),
+                (Guid.Parse("855B2C02-6407-48E3-91B2-3F5DA74A0018"), "F7 - Specialist", false, DateTime.Parse("2026-03-18 08:12:18.6508873"), DateTime.Parse("2026-05-12 10:17:18.7104040"), "System", "", "Staff", "ST"),
+                (Guid.Parse("6CCE7EEA-3C2F-413E-A5C2-4137D5FD5E80"), "S8 - Specialist", false, DateTime.Parse("2026-03-18 08:12:19.6213757"), DateTime.Parse("2026-05-12 10:17:24.6371548"), "System", "", "Staff", "ST"),
+                (Guid.Parse("63FA9427-4F2F-41A6-AA5E-4561C4666E5A"), "PRESDIR - President Director", false, DateTime.Parse("2026-03-18 08:12:17.0937346"), null, "System", "", "PRESDIR", "PRES"),
+                (Guid.Parse("3DE48145-9CC2-4ED6-BA39-496FFD6CD395"), "F0 - Operator", false, DateTime.Parse("2026-05-19 22:00:08.4416157"), null, "System", "", "Staff", "ST"),
+                (Guid.Parse("5AFE7ADE-6592-47F2-9B2D-504073D9F56B"), "F3 - Operator", false, DateTime.Parse("2026-03-18 08:12:17.4878052"), DateTime.Parse("2026-05-12 10:17:29.3367062"), "System", "", "Staff", "ST"),
+                (Guid.Parse("F6EF39CE-8729-4106-B220-52144FE540E9"), "DIR - Director", false, DateTime.Parse("2026-03-18 08:12:17.1426519"), null, "System", "", "Director", "DIR"),
+                (Guid.Parse("87A6B1CA-CBB7-43FB-9712-576F67187CA7"), "S2 - Staff", false, DateTime.Parse("2026-03-18 08:12:18.3574094"), DateTime.Parse("2026-05-12 10:17:35.7493507"), "System", "", "Staff", "ST"),
+                (Guid.Parse("E8996749-5029-4852-8EC7-5E92ECDAD000"), "F3 - Group Head", false, DateTime.Parse("2026-03-18 08:12:18.8063151"), DateTime.Parse("2026-05-12 10:17:40.0690741"), "System", "", "Staff", "ST"),
+                (Guid.Parse("85BC1199-C0AE-4852-8B72-609FCE8CF03E"), "S4 - Staff", false, DateTime.Parse("2026-03-18 08:12:18.1304280"), DateTime.Parse("2026-05-12 10:17:44.9298458"), "System", "", "Staff", "ST"),
+                (Guid.Parse("02AF3D4E-8B66-4261-A488-643D41769258"), "M4 - Division Head", false, DateTime.Parse("2026-03-18 08:12:19.9516646"), DateTime.Parse("2026-05-12 10:18:25.2338197"), "System", "", "GM", "M"),
+                (Guid.Parse("C1BA9321-2D1E-44D3-819C-674108A067DF"), "M4 - Advisor", false, DateTime.Parse("2026-07-08 22:00:10.1242122"), null, "System", "", "M", "M"),
+                (Guid.Parse("F40F587B-9E5D-4C91-9AE0-69A16A2E21F7"), "SE - Senior Executive Officer", false, DateTime.Parse("2026-03-18 08:12:17.0286687"), DateTime.Parse("2026-05-12 10:18:03.3913806"), "System", "", "EO", "SEO"),
+                (Guid.Parse("7696AD1E-0364-483A-9536-6A68D5030B5B"), "ADV - Advisor", false, DateTime.Parse("2026-03-18 08:12:20.4324437"), null, "System", "", "ADV", "ADV"),
+                (Guid.Parse("89068D29-B066-4737-8FF8-6F9234962BA7"), "M2 - Coordinator", false, DateTime.Parse("2026-03-18 08:12:19.8485685"), DateTime.Parse("2026-05-12 10:18:17.7044063"), "System", "", "Manager", "M"),
+                (Guid.Parse("E6CC0786-A45F-4DED-8828-78391AA3BDB5"), "S0 - Staff", false, DateTime.Parse("2026-06-04 22:00:10.7681065"), null, "System", "", "Staff", "ST"),
+                (Guid.Parse("26ED87F1-3299-4D65-9590-806DF5F03E66"), "E - Executive Officer", false, DateTime.Parse("2026-03-18 08:12:16.8353131"), DateTime.Parse("2026-05-12 10:18:44.9570514"), "System", "", "EO", "EO"),
+                (Guid.Parse("9CEDDCB4-81CD-4C20-B792-82946BE6127F"), "MAD - Managing Advisor", false, DateTime.Parse("2026-03-18 08:12:16.9780912"), null, "System", "", "MAD", "MADV"),
+                (Guid.Parse("CF314D2E-E958-4877-9EFF-8A8A4AC2C17A"), "F5 - Senior Technician", false, DateTime.Parse("2026-03-18 08:12:17.8468605"), DateTime.Parse("2026-05-12 10:18:54.4472884"), "System", "", "Staff", "ST"),
+                (Guid.Parse("57127B5F-D199-4F95-87F0-8C0BBEFE095B"), "F7 - Section Head", false, DateTime.Parse("2026-03-18 08:12:18.4153521"), DateTime.Parse("2026-05-12 10:18:58.7274476"), "System", "", "Staff", "ST"),
+                (Guid.Parse("E5C4E107-CEB7-4A65-93BB-955E671BCF4A"), "F5 - Line Head", false, DateTime.Parse("2026-03-18 08:12:17.3001489"), DateTime.Parse("2026-05-12 10:19:04.2388594"), "System", "", "Staff", "ST"),
+                (Guid.Parse("53377776-A437-4A1A-BCD4-95BF5905EB39"), "F1 - Operator", false, DateTime.Parse("2026-03-18 08:12:20.2292616"), DateTime.Parse("2026-05-12 10:19:17.7354741"), "System", "", "Staff", "ST"),
+                (Guid.Parse("6F99CF00-2E39-4428-A2A2-999CE38B2C28"), "M3 - Division Head", false, DateTime.Parse("2026-03-18 08:12:18.8803132"), DateTime.Parse("2026-05-12 10:26:33.4316395"), "System", "", "GM", "M"),
+                (Guid.Parse("C7146E9B-8764-45EC-B35C-99B0D5549543"), "S7 - Specialist", false, DateTime.Parse("2026-03-18 08:12:19.4287307"), DateTime.Parse("2026-05-12 10:19:22.4421161"), "System", "", "Staff", "ST"),
+                (Guid.Parse("0A7A69F0-2D21-490F-92D2-9CD9F16F867A"), "F4 - Technician", false, DateTime.Parse("2026-03-18 08:12:20.1469119"), DateTime.Parse("2026-05-12 10:19:30.8011053"), "System", "", "Staff", "ST"),
+                (Guid.Parse("9C1E064F-0270-4048-B54D-A5E28525B866"), "EMAD - Executive Managing Advisor", false, DateTime.Parse("2026-07-08 22:00:10.1221863"), null, "System", "", "EMAD", "EMADV"),
+                (Guid.Parse("1C7D91C8-0680-4214-B38A-ACA1387B91FA"), "S3 - Staff", false, DateTime.Parse("2026-03-18 08:12:17.9343609"), DateTime.Parse("2026-05-12 10:19:26.9411851"), "System", "", "Staff", "ST"),
+                (Guid.Parse("51D2F68B-B051-48A0-8F5F-B5E801F0255F"), "F6 - Senior Technician", false, DateTime.Parse("2026-03-18 08:12:19.1453396"), DateTime.Parse("2026-05-12 10:19:39.9079740"), "System", "", "Staff", "ST"),
+                (Guid.Parse("0AEB84F9-F404-407C-B781-BABE0DAFA40B"), "S8 - Section Head", false, DateTime.Parse("2026-03-18 08:12:19.2617503"), DateTime.Parse("2026-05-12 10:19:48.8218638"), "System", "", "Staff", "ST"),
+                (Guid.Parse("0F003F71-82AC-48E0-B741-C4AC461E3381"), "F5 - Group Head", false, DateTime.Parse("2026-03-18 08:12:17.7516661"), DateTime.Parse("2026-05-12 10:19:44.8662452"), "System", "", "Staff", "ST"),
+                (Guid.Parse("0D416A74-7A26-4CF0-910A-C7CC5D355F3B"), "F8 - Section Head", false, DateTime.Parse("2026-03-18 08:12:17.5595373"), DateTime.Parse("2026-05-12 10:19:59.0870528"), "System", "", "Staff", "ST"),
+                (Guid.Parse("CBB2EB0F-B896-4163-AFA8-CB4CD1385283"), "M1 - Coordinator", false, DateTime.Parse("2026-03-18 08:12:20.0740168"), DateTime.Parse("2026-05-12 10:19:54.7310106"), "System", "", "Manager", "M"),
+                (Guid.Parse("46985CF0-EA2A-4A9D-83ED-CD5327CBC0DE"), "SAD - Senior Advisor", false, DateTime.Parse("2026-03-18 08:12:18.9722070"), null, "System", "", "SAD", "SADV"),
+                (Guid.Parse("DCD7A19B-2F12-45A3-953A-CEC1D351E77F"), "F2 - Operator", false, DateTime.Parse("2026-03-18 08:12:17.1978871"), DateTime.Parse("2026-05-12 10:26:38.4854318"), "System", "", "Staff", "ST"),
+                (Guid.Parse("D7BA88AA-8F27-4C07-9E70-D75318BDA8B2"), "M1 - Department Head", false, DateTime.Parse("2026-03-18 08:12:18.4755977"), DateTime.Parse("2026-05-12 10:27:22.1342817"), "System", "", "Manager", "M"),
+                (Guid.Parse("10F57666-661C-4514-B3CD-DAF707822573"), "S5 - Staff", false, DateTime.Parse("2026-03-18 08:12:18.0471449"), DateTime.Parse("2026-05-12 10:26:43.0062358"), "System", "", "Staff", "ST"),
+                (Guid.Parse("8911385B-80AC-46AB-B0FB-DBF7DA63895C"), "S7 - Section Head", false, DateTime.Parse("2026-03-18 08:12:18.7279416"), DateTime.Parse("2026-05-12 10:26:51.4722855"), "System", "", "Staff", "ST"),
+                (Guid.Parse("6B63A123-0F01-4D2C-8558-E25912EFF337"), "S6 - Staff", false, DateTime.Parse("2026-03-18 08:12:18.5865440"), DateTime.Parse("2026-05-12 10:26:47.1641061"), "System", "", "Staff", "ST"),
+                (Guid.Parse("E9FA76E9-77EB-44E6-B53A-EC93EEF8B838"), "F3 - Technician", false, DateTime.Parse("2026-03-18 08:12:20.3031198"), DateTime.Parse("2026-05-12 10:27:16.6963379"), "System", "", "Staff", "ST"),
+                (Guid.Parse("88863336-2498-42CA-8339-EF018316922A"), "M2 - Department Head", false, DateTime.Parse("2026-03-18 08:12:19.0650723"), DateTime.Parse("2026-05-12 10:27:12.1543180"), "System", "", "Manager", "M"),
+                (Guid.Parse("D9A76CAC-01A9-4BB9-8288-EF85DB67740A"), "F4 - Operator", false, DateTime.Parse("2026-03-18 08:12:17.2370692"), DateTime.Parse("2026-05-12 10:27:06.0180025"), "System", "", "Staff", "ST"),
+                (Guid.Parse("7281872E-82F9-467F-AF5C-FCFEBDFDC45F"), "F6 - Line Head", false, DateTime.Parse("2026-03-18 08:12:17.6375700"), DateTime.Parse("2026-05-12 10:27:30.3007651"), "System", "", "Staff", "ST")
             };
 
-            // Soft-delete grade lama (G1 - G8) agar UI Grade bersih
-            var oldGrades = db.Grade.Where(x => !x.IsDeleted && (
-                x.Name.StartsWith("G1") || x.Name.StartsWith("G2") ||
-                x.Name.StartsWith("G3") || x.Name.StartsWith("G4") ||
-                x.Name.StartsWith("G5") || x.Name.StartsWith("G6") ||
-                x.Name.StartsWith("G7") || x.Name.StartsWith("G8"))).ToList();
-            foreach (var og in oldGrades)
-            {
-                og.IsDeleted = true;
-            }
-            db.SaveChanges();
+            var existingGradesById = db.Grade.ToDictionary(x => x.Id);
+            var existingGrades = new Dictionary<string, Grade>(StringComparer.OrdinalIgnoreCase);
 
-            var existingGrades = db.Grade
-                .Where(x => !x.IsDeleted)
-                .ToList()
-                .GroupBy(x => x.Name.Trim(), StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-
-            foreach (var (gName, classification, codeCl) in gradeDefs)
+            foreach (var g in gradeDefs)
             {
-                if (!existingGrades.ContainsKey(gName))
+                if (!existingGradesById.TryGetValue(g.Id, out var grade))
                 {
-                    var grade = new Grade
+                    grade = new Grade
                     {
-                        Id = Guid.NewGuid(),
-                        Name = gName,
-                        Classification = classification,
-                        CodeCl = codeCl,
-                        IsDeleted = false,
-                        DateCreated = now,
-                        CreatedBy = createdBy
+                        Id = g.Id,
+                        Name = g.Name,
+                        IsDeleted = g.IsDeleted,
+                        DateCreated = g.DateCreated,
+                        DateUpdated = g.DateUpdated,
+                        CreatedBy = g.CreatedBy,
+                        UpdatedBy = g.UpdatedBy,
+                        Classification = g.Classification,
+                        CodeCl = g.CodeCl
                     };
                     db.Grade.Add(grade);
-                    existingGrades[gName] = grade;
+                    existingGradesById[g.Id] = grade;
                 }
                 else
                 {
-                    existingGrades[gName].Classification = classification;
-                    existingGrades[gName].CodeCl = codeCl;
+                    grade.Name = g.Name;
+                    grade.IsDeleted = g.IsDeleted;
+                    grade.DateCreated = g.DateCreated;
+                    grade.DateUpdated = g.DateUpdated;
+                    grade.CreatedBy = g.CreatedBy;
+                    grade.UpdatedBy = g.UpdatedBy;
+                    grade.Classification = g.Classification;
+                    grade.CodeCl = g.CodeCl;
                 }
+                existingGrades[g.Name] = grade;
             }
             db.SaveChanges();
 
@@ -612,8 +618,8 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
             var relFather = GetOrAddRelation("Father", "", "", false);
             var relMother = GetOrAddRelation("Mother", "", "", false);
 
-            // 8. Seed Employee (Lokal & Luar Negeri / Expatriat di level Director / Manager)
-            var employeeSeeds = new (
+            // 8. Seed Employee (150 Karyawan Lokal, merata di seluruh 45 Grade, tanpa Expatriat)
+            var employeeSeeds = new List<(
                 string EmployeeNo,
                 string EmployeeName,
                 string OuCode,
@@ -627,12 +633,12 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                 DateTime BirthDate,
                 bool IsExpatriat,
                 (string FamName, FamilyRelation Relation, DateTime BirthDate)[] Families
-            )[]
+            )>
             {
                 // ================= KARYAWAN LOKAL (EMP001 - EMP042) =================
                 // --- GRADE G6 - MANAGER (MGR) ---
                 (
-                    "10001", "Budi Santoso", "OU-HRD", "M3", "CC-3100 Human Resources & GA",
+                    "10001", "Budi Santoso", "OU-HRD", "M3 - Division Head", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section",
                     0m, new DateTime(1984, 5, 14), false,
                     new[]
@@ -644,7 +650,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10004", "Hendra Wijaya", "OU-MFG", "M3", "CC-2100 Production",
+                    "10004", "Hendra Wijaya", "OU-MFG", "M4 - Division Head", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1982, 11, 7), false,
                     new[]
@@ -655,7 +661,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10032", "Dimas Arya", "OU-IT", "M3", "CC-3200 Information Technology",
+                    "10032", "Dimas Arya", "OU-IT", "M3 - Division Head", "CC-3200 Information Technology",
                     "Corporate Services & HR Directorate", "Information Technology Division", "IT Infrastructure & System Department", "Application Development Section",
                     0m, new DateTime(1985, 8, 12), false,
                     new[]
@@ -665,7 +671,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10033", "Gunawan Wibisono", "OU-ENG", "M3", "CC-2300 Plant Engineering",
+                    "10033", "Gunawan Wibisono", "OU-ENG", "M2 - Department Head", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1983, 3, 19), false,
                     new[]
@@ -676,7 +682,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10034", "Ratna Juwita", "OU-FIN", "M3", "CC-4100 Finance & Accounting",
+                    "10034", "Ratna Juwita", "OU-FIN", "M2 - Department Head", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1984, 12, 1), false,
                     new[]
@@ -688,7 +694,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G5 - ASSISTANT MANAGER (MGR) ---
                 (
-                    "10002", "Dewi Lestari", "OU-FIN", "M1", "CC-4100 Finance & Accounting",
+                    "10002", "Dewi Lestari", "OU-FIN", "M1 - Department Head", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1988, 9, 23), false,
                     new[]
@@ -699,7 +705,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10028", "Anton Wijaya", "OU-MFG", "M1", "CC-2100 Production",
+                    "10028", "Anton Wijaya", "OU-MFG", "M2 - Coordinator", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1987, 5, 16), false,
                     new[]
@@ -709,7 +715,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10029", "Ferry Irawan", "OU-ENG", "M1", "CC-2300 Plant Engineering",
+                    "10029", "Ferry Irawan", "OU-ENG", "F8 - Section Head", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1986, 7, 25), false,
                     new[]
@@ -720,7 +726,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10030", "Maya Safitri", "OU-HRD", "M1", "CC-3100 Human Resources & GA",
+                    "10030", "Maya Safitri", "OU-HRD", "M1 - Coordinator", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section",
                     0m, new DateTime(1989, 2, 10), false,
                     new[]
@@ -730,7 +736,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10031", "Surya Dharma", "OU-SCM", "M1", "CC-4200 Supply Chain & Purchasing",
+                    "10031", "Surya Dharma", "OU-SCM", "M1 - Department Head", "CC-4200 Supply Chain & Purchasing",
                     "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
                     0m, new DateTime(1988, 10, 30), false,
                     new[]
@@ -742,7 +748,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G4 - SUPERVISOR (SPV) ---
                 (
-                    "10003", "Ahmad Fauzi", "OU-IT", "S8", "CC-3200 Information Technology",
+                    "10003", "Ahmad Fauzi", "OU-IT", "S8 - Specialist", "CC-3200 Information Technology",
                     "Corporate Services & HR Directorate", "Information Technology Division", "IT Infrastructure & System Department", "Application Development Section",
                     0m, new DateTime(1991, 2, 18), false,
                     new[]
@@ -753,7 +759,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10006", "Eko Prasetyo", "OU-ENG", "S8", "CC-2300 Plant Engineering",
+                    "10006", "Eko Prasetyo", "OU-ENG", "F7 - Section Head", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1989, 1, 19), false,
                     new[]
@@ -764,7 +770,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10024", "Teguh Wibowo", "OU-MFG", "S8", "CC-2100 Production",
+                    "10024", "Teguh Wibowo", "OU-MFG", "F5 - Line Head", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1990, 6, 14), false,
                     new[]
@@ -774,7 +780,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10025", "Yudi Pratama", "OU-QA", "S8", "CC-2200 Quality Assurance",
+                    "10025", "Yudi Pratama", "OU-QA", "F4 - Technician", "CC-2200 Quality Assurance",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Quality Assurance Department", "Quality Control Section",
                     0m, new DateTime(1991, 11, 5), false,
                     new[]
@@ -784,7 +790,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10026", "Aris Munandar", "OU-GA", "S8", "CC-3100 Human Resources & GA",
+                    "10026", "Aris Munandar", "OU-GA", "F6 - Senior Technician", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "General Affairs Department", "Facility & Transport Section",
                     0m, new DateTime(1990, 4, 22), false,
                     new[]
@@ -794,7 +800,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10027", "Mega Silviana", "OU-FIN", "S8", "CC-4100 Finance & Accounting",
+                    "10027", "Mega Silviana", "OU-FIN", "S8 - Section Head", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1992, 8, 19), false,
                     new[]
@@ -806,7 +812,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G3 - SENIOR STAFF (STF) ---
                 (
-                    "10005", "Rina Wulandari", "OU-HRD", "S5", "CC-3100 Human Resources & GA",
+                    "10005", "Rina Wulandari", "OU-HRD", "S5 - Staff", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section",
                     0m, new DateTime(1994, 7, 30), false,
                     new[]
@@ -816,7 +822,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10008", "Agus Setiawan", "OU-SCM", "S5", "CC-4200 Supply Chain & Purchasing",
+                    "10008", "Agus Setiawan", "OU-SCM", "F5 - Group Head", "CC-4200 Supply Chain & Purchasing",
                     "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
                     0m, new DateTime(1992, 10, 26), false,
                     new[]
@@ -827,7 +833,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10020", "Aditya Nugraha", "OU-IT", "S5", "CC-3200 Information Technology",
+                    "10020", "Aditya Nugraha", "OU-IT", "S7 - Specialist", "CC-3200 Information Technology",
                     "Corporate Services & HR Directorate", "Information Technology Division", "IT Infrastructure & System Department", "Application Development Section",
                     0m, new DateTime(1993, 3, 14), false,
                     new[]
@@ -837,7 +843,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10021", "Kartika Sari", "OU-FIN", "S5", "CC-4100 Finance & Accounting",
+                    "10021", "Kartika Sari", "OU-FIN", "S7 - Section Head", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1994, 5, 12), false,
                     new[]
@@ -847,7 +853,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10022", "Rio Febrian", "OU-ENG", "S5", "CC-2300 Plant Engineering",
+                    "10022", "Rio Febrian", "OU-ENG", "F7 - Specialist", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1993, 9, 8), false,
                     new[]
@@ -857,7 +863,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10023", "Anisa Rahma", "OU-SCM", "S5", "CC-4200 Supply Chain & Purchasing",
+                    "10023", "Anisa Rahma", "OU-SCM", "S6 - Staff", "CC-4200 Supply Chain & Purchasing",
                     "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
                     0m, new DateTime(1994, 1, 17), false,
                     new[]
@@ -869,7 +875,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G2 - STAFF (STF) ---
                 (
-                    "10007", "Sri Wahyuni", "OU-QA", "S3", "CC-2200 Quality Assurance",
+                    "10007", "Sri Wahyuni", "OU-QA", "S1 - Staff", "CC-2200 Quality Assurance",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Quality Assurance Department", "Quality Control Section",
                     0m, new DateTime(1996, 4, 11), false,
                     new[]
@@ -879,7 +885,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10009", "Dian Purnamasari", "OU-GA", "S3", "CC-3100 Human Resources & GA",
+                    "10009", "Dian Purnamasari", "OU-GA", "S2 - Staff", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "General Affairs Department", "Facility & Transport Section",
                     0m, new DateTime(1997, 12, 3), false,
                     new[]
@@ -889,7 +895,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10016", "Gilang Ramadhan", "OU-IT", "S3", "CC-3200 Information Technology",
+                    "10016", "Gilang Ramadhan", "OU-IT", "S3 - Staff", "CC-3200 Information Technology",
                     "Corporate Services & HR Directorate", "Information Technology Division", "IT Infrastructure & System Department", "Application Development Section",
                     0m, new DateTime(1997, 6, 20), false,
                     new[]
@@ -898,7 +904,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10017", "Bayu Kurniawan", "OU-MFG", "S3", "CC-2100 Production",
+                    "10017", "Bayu Kurniawan", "OU-MFG", "S4 - Staff", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1996, 8, 15), false,
                     new[]
@@ -908,7 +914,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10018", "Putri Indah Permata", "OU-FIN", "S3", "CC-4100 Finance & Accounting",
+                    "10018", "Putri Indah Permata", "OU-FIN", "S0 - Staff", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1998, 3, 27), false,
                     new[]
@@ -917,7 +923,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10019", "Ilham Maulana", "OU-SCM", "S3", "CC-4200 Supply Chain & Purchasing",
+                    "10019", "Ilham Maulana", "OU-SCM", "F2 - Operator", "CC-4200 Supply Chain & Purchasing",
                     "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
                     0m, new DateTime(1997, 11, 10), false,
                     new[]
@@ -928,7 +934,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G1 - OPERATOR (NS) ---
                 (
-                    "10010", "Rudi Hermawan", "OU-MFG", "F1", "CC-2100 Production",
+                    "10010", "Rudi Hermawan", "OU-MFG", "F4 - Group Head", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1998, 6, 15), false,
                     new[]
@@ -938,7 +944,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10011", "Bambang Pamungkas", "OU-MFG", "F1", "CC-2100 Production",
+                    "10011", "Bambang Pamungkas", "OU-MFG", "F0 - Operator", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1999, 1, 22), false,
                     new[]
@@ -948,7 +954,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10012", "Joko Susilo", "OU-MFG", "F1", "CC-2100 Production",
+                    "10012", "Joko Susilo", "OU-MFG", "F3 - Operator", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1998, 10, 5), false,
                     new[]
@@ -957,7 +963,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10013", "Dwi Cahyono", "OU-ENG", "F1", "CC-2300 Plant Engineering",
+                    "10013", "Dwi Cahyono", "OU-ENG", "F3 - Group Head", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1999, 4, 18), false,
                     new[]
@@ -966,7 +972,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10014", "Wahyu Hidayat", "OU-ENG", "F1", "CC-2300 Plant Engineering",
+                    "10014", "Wahyu Hidayat", "OU-ENG", "F5 - Senior Technician", "CC-2300 Plant Engineering",
                     "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
                     0m, new DateTime(1997, 8, 30), false,
                     new[]
@@ -976,7 +982,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10015", "Slamet Riyadi", "OU-MFG", "F1", "CC-2100 Production",
+                    "10015", "Slamet Riyadi", "OU-MFG", "F1 - Operator", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1996, 12, 11), false,
                     new[]
@@ -988,7 +994,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G7 - GENERAL MANAGER (GM) ---
                 (
-                    "10035", "Ir. Hartono Soedirdjo", "OU-MFG", "EO", "CC-2100 Production",
+                    "10035", "Ir. Hartono Soedirdjo", "OU-MFG", "SE - Senior Executive Officer", "CC-2100 Production",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1976, 4, 15), false,
                     new[]
@@ -999,7 +1005,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10036", "Dr. Irwan Syahputra", "OU-SCM", "EO", "CC-4200 Supply Chain & Purchasing",
+                    "10036", "Dr. Irwan Syahputra", "OU-SCM", "SE - Senior Executive Officer", "CC-4200 Supply Chain & Purchasing",
                     "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
                     0m, new DateTime(1977, 8, 20), false,
                     new[]
@@ -1010,7 +1016,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10037", "Haryanto Tanuwijaya", "OU-FIN", "EO", "CC-4100 Finance & Accounting",
+                    "10037", "Haryanto Tanuwijaya", "OU-FIN", "E - Executive Officer", "CC-4100 Finance & Accounting",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1975, 11, 3), false,
                     new[]
@@ -1020,7 +1026,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10038", "Bambang Sutedjo", "OU-HRD", "EO", "CC-3100 Human Resources & GA",
+                    "10038", "Bambang Sutedjo", "OU-HRD", "E - Executive Officer", "CC-3100 Human Resources & GA",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section",
                     0m, new DateTime(1974, 2, 28), false,
                     new[]
@@ -1032,7 +1038,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
 
                 // --- GRADE G8 - DIRECTOR (DIR - Local) ---
                 (
-                    "10039", "Ir. Raden Sukoco M.T.", "OU-EXEC", "DIR", "CC-1000 Executive & BOD",
+                    "10039", "Ir. Raden Sukoco M.T.", "OU-EXEC", "DIR - Director", "CC-1000 Executive & BOD",
                     "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
                     0m, new DateTime(1970, 6, 18), false,
                     new[]
@@ -1043,7 +1049,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10040", "Hendra Gunawan S.E., Ak.", "OU-EXEC", "DIR", "CC-1000 Executive & BOD",
+                    "10040", "Hendra Gunawan S.E., Ak.", "OU-EXEC", "DIR - Director", "CC-1000 Executive & BOD",
                     "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
                     0m, new DateTime(1972, 3, 25), false,
                     new[]
@@ -1053,7 +1059,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10041", "Dr. H. Soemanto", "OU-EXEC", "DIR", "CC-1000 Executive & BOD",
+                    "10041", "Dr. H. Soemanto", "OU-EXEC", "VPD - Vice President Director", "CC-1000 Executive & BOD",
                     "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section",
                     0m, new DateTime(1968, 9, 12), false,
                     new[]
@@ -1063,7 +1069,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     }
                 ),
                 (
-                    "10042", "Prof. Bambang Trihatmodjo", "OU-EXEC", "DIR", "CC-1000 Executive & BOD",
+                    "10042", "Prof. Bambang Trihatmodjo", "OU-EXEC", "PRESDIR - President Director", "CC-1000 Executive & BOD",
                     "Board of Directors", "Executive Management Division", "Executive Office Department", "Board Secretariat Section",
                     0m, new DateTime(1967, 12, 8), false,
                     new[]
@@ -1071,160 +1077,93 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                         ("Prof. Endang Trihatmodjo", relWife, new DateTime(1970, 4, 16)),
                         ("Dyah Trihatmodjo", relDaughter, new DateTime(2000, 8, 23))
                     }
-                ),
-
-                // ================= KARYAWAN LUAR NEGERI / EXPATRIAT (EXPT001 - EXPT014) =================
-                // --- EXPATRIAT G8 - DIRECTOR ---
-                (
-                    "20001", "Kenji Takahashi", "OU-BOD", "EXPT", "CC-1000 Executive & BOD",
-                    "Board of Directors", "Executive Management Division", "Executive Office Department", "Board Secretariat Section",
-                    0m, new DateTime(1975, 3, 12), true,
-                    new[]
-                    {
-                        ("Yuki Takahashi", relWife, new DateTime(1978, 7, 19)),
-                        ("Haruto Takahashi", relSon, new DateTime(2008, 4, 22)),
-                        ("Sakura Takahashi", relDaughter, new DateTime(2011, 10, 14))
-                    }
-                ),
-                (
-                    "20002", "Hiroshi Yamamoto", "OU-MFG", "EXPT", "CC-2100 Production",
-                    "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
-                    0m, new DateTime(1977, 8, 25), true,
-                    new[]
-                    {
-                        ("Aiko Yamamoto", relWife, new DateTime(1980, 11, 3)),
-                        ("Ren Yamamoto", relSon, new DateTime(2010, 1, 18)),
-                        ("Hina Yamamoto", relDaughter, new DateTime(2014, 6, 30))
-                    }
-                ),
-                (
-                    "20005", "Michael Anderson", "OU-FIN", "EXPT", "CC-4100 Finance & Accounting",
-                    "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section",
-                    0m, new DateTime(1976, 6, 20), true,
-                    new[]
-                    {
-                        ("Sarah Anderson", relWife, new DateTime(1979, 10, 11)),
-                        ("Ethan Anderson", relSon, new DateTime(2009, 12, 4)),
-                        ("Olivia Anderson", relDaughter, new DateTime(2013, 3, 25))
-                    }
-                ),
-                (
-                    "20012", "David Miller", "OU-BOD", "EXPT", "CC-1000 Executive & BOD",
-                    "Board of Directors", "Executive Management Division", "Executive Office Department", "Board Secretariat Section",
-                    0m, new DateTime(1974, 9, 15), true,
-                    new[]
-                    {
-                        ("Emma Miller", relWife, new DateTime(1977, 3, 24)),
-                        ("James Miller", relSon, new DateTime(2008, 8, 19)),
-                        ("Sophia Miller", relDaughter, new DateTime(2012, 1, 30))
-                    }
-                ),
-                (
-                    "20013", "Klaus Schneider", "OU-MFG", "EXPT", "CC-2100 Production",
-                    "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
-                    0m, new DateTime(1973, 5, 8), true,
-                    new[]
-                    {
-                        ("Helga Schneider", relWife, new DateTime(1976, 11, 12)),
-                        ("Lukas Schneider", relSon, new DateTime(2007, 2, 17))
-                    }
-                ),
-                (
-                    "20014", "Lee Seung-Woo", "OU-BOD", "EXPT", "CC-1000 Executive & BOD",
-                    "Board of Directors", "Executive Management Division", "Executive Office Department", "Board Secretariat Section",
-                    0m, new DateTime(1975, 10, 30), true,
-                    new[]
-                    {
-                        ("Choi Ji-Woo", relWife, new DateTime(1978, 4, 15)),
-                        ("Lee Min-Ho", relSon, new DateTime(2009, 7, 21))
-                    }
-                ),
-
-                // --- EXPATRIAT G7 - GENERAL MANAGER ---
-                (
-                    "20003", "Takeshi Sato", "OU-ENG", "EXPT", "CC-2300 Plant Engineering",
-                    "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
-                    0m, new DateTime(1980, 1, 9), true,
-                    new[]
-                    {
-                        ("Emi Sato", relWife, new DateTime(1983, 5, 16)),
-                        ("Kaito Sato", relSon, new DateTime(2013, 9, 8))
-                    }
-                ),
-                (
-                    "20009", "Hans Weber", "OU-ENG", "EXPT", "CC-2300 Plant Engineering",
-                    "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
-                    0m, new DateTime(1979, 7, 14), true,
-                    new[]
-                    {
-                        ("Greta Weber", relWife, new DateTime(1982, 10, 20)),
-                        ("Felix Weber", relSon, new DateTime(2014, 5, 11))
-                    }
-                ),
-                (
-                    "20010", "Robert Taylor", "OU-SCM", "EXPT", "CC-4200 Supply Chain & Purchasing",
-                    "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
-                    0m, new DateTime(1981, 4, 22), true,
-                    new[]
-                    {
-                        ("Jennifer Taylor", relWife, new DateTime(1983, 8, 15)),
-                        ("William Taylor", relSon, new DateTime(2015, 11, 28))
-                    }
-                ),
-                (
-                    "20011", "Antoine Bernard", "OU-QA", "EXPT", "CC-2200 Quality Assurance",
-                    "Manufacturing & Engineering Directorate", "Production & Quality Division", "Quality Assurance Department", "Quality Control Section",
-                    0m, new DateTime(1980, 9, 18), true,
-                    new[]
-                    {
-                        ("Claire Bernard", relWife, new DateTime(1983, 1, 25)),
-                        ("Lucas Bernard", relSon, new DateTime(2013, 4, 16))
-                    }
-                ),
-
-                // --- EXPATRIAT G6 - MANAGER ---
-                (
-                    "20004", "Park Ji-Hoon", "OU-QA", "EXPT", "CC-2200 Quality Assurance",
-                    "Manufacturing & Engineering Directorate", "Production & Quality Division", "Quality Assurance Department", "Quality Control Section",
-                    0m, new DateTime(1983, 11, 14), true,
-                    new[]
-                    {
-                        ("Kim Soo-Jin", relWife, new DateTime(1985, 2, 27)),
-                        ("Park Min-Jun", relSon, new DateTime(2014, 8, 12)),
-                        ("Park Seo-Yeon", relDaughter, new DateTime(2017, 4, 5))
-                    }
-                ),
-                (
-                    "20006", "Chen Wei-Ming", "OU-SCM", "EXPT", "CC-4200 Supply Chain & Purchasing",
-                    "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section",
-                    0m, new DateTime(1984, 4, 2), true,
-                    new[]
-                    {
-                        ("Lin Mei-Ling", relWife, new DateTime(1986, 9, 15)),
-                        ("Chen Yu-Xuan", relDaughter, new DateTime(2016, 5, 20))
-                    }
-                ),
-                (
-                    "20007", "Shinichi Kudo", "OU-MFG", "EXPT", "CC-2100 Production",
-                    "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section",
-                    0m, new DateTime(1985, 5, 4), true,
-                    new[]
-                    {
-                        ("Ran Mouri", relWife, new DateTime(1986, 10, 1)),
-                        ("Conan Kudo", relSon, new DateTime(2016, 8, 18))
-                    }
-                ),
-                (
-                    "20008", "Kim Min-Seok", "OU-ENG", "EXPT", "CC-2300 Plant Engineering",
-                    "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section",
-                    0m, new DateTime(1984, 12, 19), true,
-                    new[]
-                    {
-                        ("Park Ji-Eun", relWife, new DateTime(1987, 3, 22)),
-                        ("Kim Ha-Neul", relDaughter, new DateTime(2017, 9, 14))
-                    }
                 )
             };
+
+            // Generate 108 karyawan lokal tambahan (10043 - 10150) agar total 150 karyawan
+            // dan setiap dari 45 grade memiliki 3-4 karyawan beserta data keluarga
+            var orgUnits = new (string OuCode, string CostCenter, string Directorate, string Division, string Department, string Section)[]
+            {
+                ("OU-MFG", "CC-2100 Production", "Manufacturing & Engineering Directorate", "Production & Quality Division", "Production Department", "Assembly Line 1 Section"),
+                ("OU-QA", "CC-2200 Quality Assurance", "Manufacturing & Engineering Directorate", "Production & Quality Division", "Quality Assurance Department", "Quality Control Section"),
+                ("OU-ENG", "CC-2300 Plant Engineering", "Manufacturing & Engineering Directorate", "Engineering & Maintenance Division", "Plant Engineering Department", "Mechanical & Electrical Section"),
+                ("OU-HRD", "CC-3100 Human Resources & GA", "Corporate Services & HR Directorate", "Human Capital & GA Division", "Human Resources Department", "HR Operations & Payroll Section"),
+                ("OU-GA", "CC-3100 Human Resources & GA", "Corporate Services & HR Directorate", "Human Capital & GA Division", "General Affairs Department", "Facility & Transport Section"),
+                ("OU-IT", "CC-3200 Information Technology", "Corporate Services & HR Directorate", "Information Technology Division", "IT Infrastructure & System Department", "Application Development Section"),
+                ("OU-FIN", "CC-4100 Finance & Accounting", "Finance & Commercial Directorate", "Finance & Accounting Division", "Finance & Tax Department", "Accounting & Treasury Section"),
+                ("OU-SCM", "CC-4200 Supply Chain & Purchasing", "Finance & Commercial Directorate", "Supply Chain & Procurement Division", "Purchasing & Logistics Department", "Material Control Section")
+            };
+
+            var maleFirstNames = new[] { "Andi", "Budi", "Cahyo", "Dedi", "Eka", "Fajar", "Galih", "Hadi", "Indra", "Joko", "Kurnia", "Lukman", "Maman", "Nanda", "Oki", "Putra", "Rama", "Sigit", "Taufik", "Umar", "Vino", "Wawan", "Yoga", "Zaki" };
+            var femaleFirstNames = new[] { "Ayu", "Bunga", "Citra", "Dina", "Eka", "Fitri", "Gita", "Hana", "Intan", "Julia", "Kartika", "Lestari", "Maya", "Nadia", "Olivia", "Putri", "Rani", "Sinta", "Tari", "Utami", "Vina", "Wulan", "Yuni", "Zahra" };
+            var lastNames = new[] { "Pratama", "Saputra", "Wijaya", "Santoso", "Kusuma", "Hidayat", "Nugroho", "Setiawan", "Permana", "Ramadhan", "Wibowo", "Kurniawan", "Mahendra", "Suryadi", "Purnomo", "Handoko", "Susanto", "Gunawan" };
+            var childBoyNames = new[] { "Rafi", "Alvaro", "Kenzi", "Farel", "Bima", "Daffa", "Raka", "Gavin", "Zidan", "Naufal", "Rayyan", "Hafiz" };
+            var childGirlNames = new[] { "Aurel", "Naila", "Keyla", "Salsa", "Cinta", "Alisha", "Kinar", "Mikhayla", "Aira", "Shakira", "Nadine", "Queen" };
+
+            var gradeCounts = gradeDefs.ToDictionary(g => g.Name, _ => 0, StringComparer.OrdinalIgnoreCase);
+            foreach (var e in employeeSeeds)
+            {
+                if (gradeCounts.ContainsKey(e.GradeName)) gradeCounts[e.GradeName]++;
+            }
+
+            // Target: 150 total employees across 45 grades -> 30 grades with 3, 15 grades with 4
+            var gradeTargets = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int idx = 0; idx < gradeDefs.Length; idx++)
+            {
+                gradeTargets[gradeDefs[idx].Name] = idx < 15 ? 4 : 3;
+            }
+
+            var extraGradesQueue = new List<string>();
+            foreach (var g in gradeDefs)
+            {
+                int need = Math.Max(0, gradeTargets[g.Name] - gradeCounts[g.Name]);
+                for (int k = 0; k < need; k++) extraGradesQueue.Add(g.Name);
+            }
+
+            for (int i = 0; i < extraGradesQueue.Count; i++)
+            {
+                int empNum = 10043 + i;
+                bool isMale = (i % 2 == 0);
+                var lastName = lastNames[i % lastNames.Length];
+                var empName = isMale
+                    ? $"{maleFirstNames[i % maleFirstNames.Length]} {lastName}"
+                    : $"{femaleFirstNames[i % femaleFirstNames.Length]} {lastName}";
+                var spouseName = isMale
+                    ? $"{femaleFirstNames[(i + 7) % femaleFirstNames.Length]} {lastName}"
+                    : $"{maleFirstNames[(i + 5) % maleFirstNames.Length]} {lastName}";
+                var spouseRel = isMale ? relWife : relHusband;
+
+                var org = orgUnits[i % orgUnits.Length];
+                var birthYear = 1978 + (i % 20);
+                var birthDate = new DateTime(birthYear, (i % 12) + 1, (i % 27) + 1);
+                var spouseBirth = new DateTime(birthYear + (isMale ? 2 : -2), ((i + 3) % 12) + 1, ((i + 5) % 27) + 1);
+
+                var famList = new List<(string FamName, FamilyRelation Relation, DateTime BirthDate)>
+                {
+                    (spouseName, spouseRel, spouseBirth),
+                    ($"{childBoyNames[i % childBoyNames.Length]} {lastName}", relSon, new DateTime(Math.Min(2023, birthYear + 26), ((i + 4) % 12) + 1, ((i + 9) % 27) + 1))
+                };
+                if (i % 3 != 0)
+                {
+                    famList.Add(($"{childGirlNames[i % childGirlNames.Length]} {lastName}", relDaughter, new DateTime(Math.Min(2024, birthYear + 29), ((i + 8) % 12) + 1, ((i + 13) % 27) + 1)));
+                }
+
+                employeeSeeds.Add((
+                    empNum.ToString(),
+                    empName,
+                    org.OuCode,
+                    extraGradesQueue[i],
+                    org.CostCenter,
+                    org.Directorate,
+                    org.Division,
+                    org.Department,
+                    org.Section,
+                    0m,
+                    birthDate,
+                    false,
+                    famList.ToArray()
+                ));
+            }
 
             static int CalculateAge(DateTime birthDate)
             {

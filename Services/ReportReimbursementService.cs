@@ -46,6 +46,7 @@ namespace MedicalReimbursement.Services
             }
 
             var rawDetails = db.ReimbursementDetail
+                .AsNoTracking()
                 .Include(d => d.Reimbursement)
                     .ThenInclude(r => r.Employee)
                         .ThenInclude(e => e.Division)
