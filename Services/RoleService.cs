@@ -310,7 +310,6 @@ namespace MedicalReimbursement.Services
             AddScreen(rootMr, "Reimbursement Request", "ReimbursementRequest", 1, "fa fa-file-invoice-dollar");
             AddScreen(rootMr, "Reimbursement Recap", "RecapReimbursement", 2, "fa fa-receipt");
             AddScreen(rootMr, "Guarantee Letter", "GuaranteeLetter", 3, "fa fa-envelope-open-text");
-            AddScreen(rootMr, "Expatriat", "Expatriat", 4, "fa fa-globe");
             AddScreen(rootMr, "Cost Code", "CostCode", 5, "fa fa-tags");
             AddScreen(rootMr, "Disease Category", "DiseaseCategory", 6, "fa fa-heartbeat");
             AddScreen(rootMr, "Diagnose", "Diagnose", 7, "fa fa-stethoscope");

@@ -57,7 +57,6 @@ namespace MedicalReimbursement.Data
         public virtual DbSet<DiseaseCategory> DiseaseCategory { get; set; }
         public virtual DbSet<Diagnose> Diagnose { get; set; }
 
-        public virtual DbSet<Expatriat> Expatriat { get; set; }
         public virtual DbSet<RecapReimbursement> RecapReimbursements { get; set; }
         public virtual DbSet<DataRole> DataRole { get; set; }
         public virtual DbSet<GuaranteeLetter> GuaranteeLetters { get; set; }
@@ -134,7 +133,6 @@ namespace MedicalReimbursement.Data
             modelBuilder.Entity<CoverageConfig>().ToTable("CoverageConfig", "HR");
             modelBuilder.Entity<DiseaseCategory>().ToTable("DiseaseCategory", "HR");
             modelBuilder.Entity<Diagnose>().ToTable("Diagnose", "HR");
-            modelBuilder.Entity<Expatriat>().ToTable("Expatriat", "HR");
             modelBuilder.Entity<RecapReimbursement>().ToTable("RecapReimbursement", "HR");
             modelBuilder.Entity<DataRole>().ToTable("DataRole", "HR");
             modelBuilder.Entity<GuaranteeLetter>().ToTable("GuarateeLetter", "HR");

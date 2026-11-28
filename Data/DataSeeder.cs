@@ -290,7 +290,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                 }
             }
 
-            // Seed dummy data terintegrasi untuk Employee, EmployeeFamily, Expatriat, dan Master Organisasi/Grade/Config
+            // Seed dummy data terintegrasi untuk Employee, EmployeeFamily, dan Master Organisasi/Grade/Config
             SeedDummyEmployeeAndFamilyData(db);
 
             Console.WriteLine($"[DataSeeder] DiseaseCategory: {db.DiseaseCategory.Count(x => !x.IsDeleted)}");
@@ -300,7 +300,6 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
             Console.WriteLine($"[DataSeeder] CostCode: {db.CostCode.Count(x => !x.IsDeleted)}");
             Console.WriteLine($"[DataSeeder] Employee: {db.Employee.Count(x => !x.IsDeleted)}");
             Console.WriteLine($"[DataSeeder] EmployeeFamily: {db.EmployeeFamily.Count(x => !x.IsDeleted)}");
-            Console.WriteLine($"[DataSeeder] Expatriat: {db.Expatriat.Count(x => !x.IsDeleted)}");
         }
 
         private static void SeedDummyEmployeeAndFamilyData(DataContext db)
@@ -618,7 +617,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
             var relFather = GetOrAddRelation("Father", "", "", false);
             var relMother = GetOrAddRelation("Mother", "", "", false);
 
-            // 8. Seed Employee (150 Karyawan Lokal, merata di seluruh 45 Grade, tanpa Expatriat)
+            // 8. Seed Employee (150 Karyawan Lokal, merata di seluruh 45 Grade)
             var employeeSeeds = new List<(
                 string EmployeeNo,
                 string EmployeeName,
@@ -631,7 +630,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                 string SectionName,
                 decimal YearlyBudget,
                 DateTime BirthDate,
-                bool IsExpatriat,
+                bool IsLocalFlag,
                 (string FamName, FamilyRelation Relation, DateTime BirthDate)[] Families
             )>
             {
@@ -1183,11 +1182,6 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                 .Where(x => !x.IsDeleted)
                 .ToList();
 
-            var existingExpatriats = db.Expatriat
-                .Where(x => !x.IsDeleted)
-                .Select(x => x.EmployeeId)
-                .ToHashSet();
-
             var currentYear = DateTime.Now.Year.ToString();
             var existingLimits = db.ReimbursementLimit
                 .Where(x => !x.IsDeleted && x.FiscalYear == currentYear && x.EmployeeId.HasValue)
@@ -1225,20 +1219,6 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     {
                         emp.GradeId = newGrade.Id;
                     }
-                }
-
-                // Jika karyawan adalah Expatriat (luar negeri), pastikan masuk ke tabel Expatriat
-                if (item.IsExpatriat && !existingExpatriats.Contains(emp.Id))
-                {
-                    db.Expatriat.Add(new Expatriat
-                    {
-                        Id = Guid.NewGuid(),
-                        EmployeeId = emp.Id,
-                        IsDeleted = false,
-                        DateCreated = now,
-                        CreatedBy = createdBy
-                    });
-                    existingExpatriats.Add(emp.Id);
                 }
 
                 // Pastikan data Self (karyawan sendiri) ada di EmployeeFamily agar terintegrasi dengan Patient Lookup
@@ -1348,8 +1328,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     ("Manajer Dept", "VIP", 60),
                     ("Manajer", "VIP", 60),
                     ("Directure", "VVIP / Suite", 90),
-                    ("Director", "VVIP / Suite", 90),
-                    ("Expatriat", "VVIP / Suite", 90)
+                    ("Director", "VVIP / Suite", 90)
                 };
 
                 foreach (var (cls, roomClass, maxDays) in roomConfigs)
@@ -1377,7 +1356,7 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
                     ("Outpatient Budget - Staff", 7500000m),
                     ("Outpatient Budget - Supervisor", 12000000m),
                     ("Outpatient Budget - Manager", 18000000m),
-                    ("Outpatient Budget - Expatriat / Director", 45000000m)
+                    ("Outpatient Budget - Director", 45000000m)
                 };
 
                 foreach (var (name, amount) in budgets)
@@ -1539,7 +1518,6 @@ WHERE rd.IsDeleted = 0 AND m.IsDeleted = 0;
             AddScreen(rootMr.Id, "Reimbursement Request", "ReimbursementRequest", 1, "fa fa-file-invoice-dollar");
             AddScreen(rootMr.Id, "Reimbursement Recap", "RecapReimbursement", 2, "fa fa-receipt");
             AddScreen(rootMr.Id, "Guarantee Letter", "GuaranteeLetter", 3, "fa fa-envelope-open-text");
-            AddScreen(rootMr.Id, "Expatriat", "Expatriat", 4, "fa fa-globe");
             AddScreen(rootMr.Id, "Cost Code", "CostCode", 5, "fa fa-tags");
             AddScreen(rootMr.Id, "Disease Category", "DiseaseCategory", 6, "fa fa-heartbeat");
             AddScreen(rootMr.Id, "Diagnose", "Diagnose", 7, "fa fa-stethoscope");

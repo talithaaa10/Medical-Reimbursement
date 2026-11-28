@@ -69,7 +69,6 @@ builder.Services.AddScoped<RoomEntitlementConfigService>();
 builder.Services.AddScoped<GradeService>();
 builder.Services.AddScoped<DiseaseCategoryService>();
 builder.Services.AddScoped<DiagnoseService>();
-builder.Services.AddScoped<ExpatriatService>();
 builder.Services.AddScoped<GuaranteeLetterService>();
 
 var app = builder.Build();

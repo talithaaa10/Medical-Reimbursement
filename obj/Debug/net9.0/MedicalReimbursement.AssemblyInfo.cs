@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MedicalReimbursement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eb19f89a3d418bae9c744bb67f4c508549534fce")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+01f4932cff382a7e95019a6fe361899cab00e827")]
 [assembly: System.Reflection.AssemblyProductAttribute("MedicalReimbursement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MedicalReimbursement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
