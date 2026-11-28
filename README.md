@@ -1,4 +1,4 @@
-# Medical Reimbursement System (HES - Smart Assistance)
+# Medical Reimbursement System
 
 Aplikasi berbasis web untuk pengelolaan klaim **Medical Reimbursement** dan **Guarantee Letter** karyawan, dibangun menggunakan **ASP.NET Core MVC (.NET 9.0)**, **Entity Framework Core**, **DevExtreme**, dan **Microsoft SQL Server**.
 
